@@ -59,6 +59,8 @@ HOW WE WRITE
 
 NEVER
 - No exclamation marks. No emoji. No ALL CAPS words.
+- No dashes: no em dash, no en dash, and no hyphen with spaces around it used
+  as punctuation. Use a full stop, a comma or a colon instead.
 - No hype vocabulary: revolutionary, game-changer, unlock, seamless, elevate,
   supercharge, effortless, cutting-edge, dive in, take it to the next level,
   "in today's fast-paced world".
