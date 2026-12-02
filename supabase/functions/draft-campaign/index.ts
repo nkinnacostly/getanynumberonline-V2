@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
       parsed = JSON.parse(answer.content);
     } catch {
       console.error("draft-campaign: unparseable output:", answer.content.slice(0, 400));
-      return errorResponse("The writer returned malformed output — try again", 502);
+      return errorResponse("The writer returned malformed output. Try again", 502);
     }
 
     if (mode === "single") {
@@ -214,7 +214,7 @@ Deno.serve(async (req) => {
     }
 
     if (created.length === 0) {
-      return errorResponse("Nothing usable came back — try again", 502);
+      return errorResponse("Nothing usable came back. Try again", 502);
     }
     return jsonResponse({ success: true, created, model: answer.model });
   } catch (err) {
@@ -365,7 +365,7 @@ function friendly(status: number, model: string, message: string): string {
   const who = new URL(AI_BASE).hostname;
   if (status === 402) {
     return `${who} is out of credit (${message}). Top it up, or point ` +
-      `AI_BASE_URL / AI_MODEL at a provider with a free tier — nothing is ` +
+      `AI_BASE_URL / AI_MODEL at a provider with a free tier. Nothing is ` +
       `wrong with the app.`;
   }
   if (status === 401 || status === 403) {

@@ -66,7 +66,7 @@ export default function TopupButton({
 
       {!topup.available && (
         <p className="mt-2 text-xs" style={{ color: "var(--danger)" }}>
-          Payments are temporarily unavailable — missing configuration.
+          Payments are temporarily unavailable (missing configuration).
         </p>
       )}
       {topup.scriptError && (

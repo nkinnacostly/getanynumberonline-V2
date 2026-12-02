@@ -37,7 +37,7 @@ export default function SimJunoCard({
               className="text-[11px] uppercase tracking-wider mb-2"
               style={{ color: "var(--muted)" }}
             >
-              eSIM supplier — SimJuno float
+              eSIM supplier: SimJuno float
             </p>
             <p
               className="font-mono text-3xl font-medium"
@@ -108,7 +108,7 @@ export default function SimJunoCard({
         </div>
 
         <p className="text-[11px] mt-3 leading-relaxed" style={{ color: "var(--muted)" }}>
-          SimJuno has no funding API — top-ups happen on their dashboard. Below the
+          SimJuno has no funding API. Top-ups happen on their dashboard. Below the
           floor the eSIM store pauses automatically until the next successful check.
         </p>
       </div>

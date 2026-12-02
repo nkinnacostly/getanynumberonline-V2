@@ -47,19 +47,19 @@ export default function PrivacyPage() {
               style={{ color: "var(--muted)" }}
             >
               <li>
-                <strong>Email address</strong> — for account creation and
+                <strong>Email address</strong>: for account creation and
                 authentication
               </li>
               <li>
-                <strong>Transaction history</strong> — records of wallet
+                <strong>Transaction history</strong>: records of wallet
                 top-ups, order costs, and refunds
               </li>
               <li>
-                <strong>Order details</strong> — service type, country, phone
+                <strong>Order details</strong>: service type, country, phone
                 number, and SMS codes received
               </li>
               <li>
-                <strong>Usage data</strong> — basic analytics to improve the
+                <strong>Usage data</strong>: basic analytics to improve the
                 Service (page views, error logs)
               </li>
             </ul>
@@ -115,7 +115,7 @@ export default function PrivacyPage() {
               style={{ color: "var(--muted)" }}
             >
               <li>
-                <strong>Supabase</strong> — database hosting and authentication.
+                <strong>Supabase</strong>: database hosting and authentication.
                 Stores your account data and transaction records.{" "}
                 <a
                   href="https://supabase.com/privacy"
@@ -127,7 +127,7 @@ export default function PrivacyPage() {
                 </a>
               </li>
               <li>
-                <strong>Flutterwave</strong> — payment processing. Handles all
+                <strong>Flutterwave</strong>: payment processing. Handles all
                 wallet top-up transactions. We do not store your payment card
                 details.{" "}
                 <a
@@ -140,7 +140,7 @@ export default function PrivacyPage() {
                 </a>
               </li>
               {/* <li>
-                <strong>SMSPool</strong> — phone number and SMS delivery
+                <strong>SMSPool</strong>: phone number and SMS delivery
                 provider. Processes your verification requests.{" "}
                 <a
                   href="https://smspool.net/privacy"

@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     if (rentalError || !rental) return errorResponse("Rental not found", 404);
     if (rental.user_id !== user.id) return errorResponse("Forbidden", 403);
     if (!rental.smspool_rental_code) {
-      return errorResponse("Rental not ready — missing rental code", 400);
+      return errorResponse("Rental not ready. Missing rental code", 400);
     }
 
     const smsPoolKey = Deno.env.get("SMSPOOL_API_KEY")!;

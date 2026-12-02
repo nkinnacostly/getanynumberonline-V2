@@ -55,10 +55,10 @@ export function bannerPublicUrl(name: string): string {
  */
 export function bannerRejectReason(file: File): string | null {
   if (!(BANNER_TYPES as readonly string[]).includes(file.type)) {
-    return `${file.name} is a ${file.type || "unknown"} — banners must be JPEG, PNG, WebP or GIF.`;
+    return `${file.name} is a ${file.type || "unknown"}. Banners must be JPEG, PNG, WebP or GIF.`;
   }
   if (file.size > MAX_BANNER_BYTES) {
-    return `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB — the limit is ${MAX_BANNER_BYTES / 1024 / 1024} MB.`;
+    return `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB. The limit is ${MAX_BANNER_BYTES / 1024 / 1024} MB.`;
   }
   return null;
 }
@@ -124,8 +124,8 @@ function uploadFailureMessage(message: string): string {
   const text = message.toLowerCase();
   if (text.includes("bucket not found")) {
     return (
-      "The email-banners bucket does not exist in this Supabase project yet — " +
-      "apply the 20260925120000_email_banner_uploads migration."
+      "The email-banners bucket does not exist in this Supabase project yet. " +
+      "Apply the 20260925120000_email_banner_uploads migration."
     );
   }
   if (text.includes("row-level security") || text.includes("unauthorized")) {

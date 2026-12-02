@@ -145,8 +145,8 @@ export default function EsimPage() {
       });
       toast(
         result.status === "active"
-          ? "eSIM ready — open it to activate"
-          : "Purchased — your eSIM is being provisioned",
+          ? "eSIM ready. Open it to activate"
+          : "Purchased. Your eSIM is being provisioned",
         "success",
       );
       refreshSidebar();
@@ -189,7 +189,7 @@ export default function EsimPage() {
             style={{ backgroundColor: "var(--surface)", border: "1px solid var(--line)" }}
           >
             <p className="text-sm" style={{ color: "var(--muted)" }}>
-              No eSIMs yet — buy one below.
+              No eSIMs yet. Buy one below.
             </p>
           </div>
         ) : (
@@ -211,7 +211,7 @@ export default function EsimPage() {
             Buy a data eSIM
           </h2>
           <p className="text-[13px] mb-6" style={{ color: "var(--muted)" }}>
-            Data-only — no calls or SMS. Activates by QR / manual entry.
+            Data-only, no calls or SMS. Activates by QR / manual entry.
           </p>
 
           {!available && (
@@ -226,7 +226,7 @@ export default function EsimPage() {
                 eSIMs are temporarily unavailable
               </p>
               <p className="text-[12px] mt-1" style={{ color: "var(--muted)" }}>
-                We&apos;re restocking with our supplier — browsing still works,
+                We&apos;re restocking with our supplier. Browsing still works,
                 and purchases will reopen shortly. Nothing has been charged.
               </p>
             </div>
@@ -248,7 +248,7 @@ export default function EsimPage() {
                   className="block text-[12px] mb-1.5"
                   style={{ color: "var(--muted)" }}
                 >
-                  Step 2 — Plan
+                  Step 2: Plan
                 </label>
                 <PackagePicker
                   packages={packages}
@@ -293,7 +293,7 @@ export default function EsimPage() {
                       Purchasing…
                     </>
                   ) : (
-                    `Buy eSIM — $${price.toFixed(2)}`
+                    `Buy eSIM for $${price.toFixed(2)}`
                   )}
                 </button>
               ))}

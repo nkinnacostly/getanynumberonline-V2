@@ -118,7 +118,7 @@ export default function AdminEmailPage() {
       toast(
         res.campaign.editable
           ? "Draft opened for editing"
-          : "Copied into a new campaign — the original is untouched",
+          : "Copied into a new campaign. The original is untouched",
         "success",
       );
     } catch (e) {
@@ -171,7 +171,7 @@ export default function AdminEmailPage() {
             <Stat label="Banned" value={audience.banned} />
           </div>
           <p className="text-[11px] mt-2" style={{ color: "var(--muted)" }}>
-            Every broadcast goes out in engagement order — {audience.engaged}{" "}
+            Every broadcast goes out in engagement order: {audience.engaged}{" "}
             who opened a previous campaign first, then {audience.unopened}{" "}
             delivered but unopened, then {audience.fresh} who have never had
             one. Anyone whose last campaign bounced sits this round out.
@@ -190,7 +190,7 @@ export default function AdminEmailPage() {
           a successful test, so the table says why rather than leaving it to be
           worked out. */}
       <p className="text-[12px] mb-4" style={{ color: "var(--muted)" }}>
-        A draft is a message that was written but never sent — only the Send
+        A draft is a message that was written but never sent. Only the Send
         button delivers to real recipients. Everything the AI writer produces
         is saved here as a draft, so nothing it writes is lost.{" "}
         <b>Edit</b> reopens a draft in the composer above; <b>Reuse</b> copies
@@ -250,7 +250,7 @@ export default function AdminEmailPage() {
               )}
             </Td>
             <Td hide="sm" mono color="var(--muted)">
-              {c.audience === "all" ? "all subscribers" : (c.target_email ?? "—")}
+              {c.audience === "all" ? "all subscribers" : (c.target_email ?? "Not set")}
               {c.template && c.template !== "basic" && (
                 <span className="block text-[10px]">{c.template}</span>
               )}

@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   // can never drift onto the vercel.app preview host again.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    default: `${SITE_NAME} | ${SITE_TAGLINE}`,
     // Child pages set only their own title; the brand is appended here.
     template: `%s | ${SITE_NAME}`,
   },
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   // `keywords` is ignored by Google and has been since 2009 — removed.
   openGraph: {
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
     url: "/",
     siteName: SITE_NAME,
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
   },
   // Preview/branch deployments get noindex so the *.vercel.app host never

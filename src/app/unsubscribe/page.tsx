@@ -69,8 +69,8 @@ export default async function UnsubscribePage({
           {ok ? (
             <>
               You won&apos;t receive marketing email from us again. Account and
-              security messages &mdash; password resets and order updates
-              &mdash; will still be sent.
+              security messages (password resets and order updates) will
+              still be sent.
             </>
           ) : (
             <>

@@ -64,7 +64,7 @@ export async function generateMetadata({
 
   const title = `Receive ${service.name} SMS Verification Code Online`;
   const description = low
-    ? `Get a real SIM ${service.name} verification number from ${formatPrice(low.price)} per SMS, across ${available} countries. Code arrives in seconds — automatic refund if it doesn't.`
+    ? `Get a real SIM ${service.name} verification number from ${formatPrice(low.price)} per SMS, across ${available} countries. Code arrives in seconds. Automatic refund if it doesn't.`
     : `Get a real SIM-based temporary number to receive your ${service.name} verification code. Pay per SMS, with an automatic refund if no code arrives.`;
 
   return {
@@ -98,7 +98,7 @@ function introCopy(
 
   const variants = [
     `Need a number to ${service.purpose}? Pick a country, get a real SIM-based mobile number in about three seconds, and read the ${service.name} code straight from your dashboard. Numbers are ${price} across ${reach}.${success}`,
-    `${service.name} sends its verification code by SMS, which means you need a number that actually receives one. Ours are real SIMs — not VoIP — available across ${reach} and ${price}. Use one to ${service.purpose}.${success}`,
+    `${service.name} sends its verification code by SMS, which means you need a number that actually receives one. Ours are real SIMs, not VoIP, available across ${reach} and ${price}. Use one to ${service.purpose}.${success}`,
     `To ${service.purpose}, you need a working mobile number for the SMS step. This page shows live ${service.name} pricing across ${reach}, ${price}. The number is assigned instantly and the code appears in your dashboard as it arrives.${success}`,
     `Use a temporary ${service.name} number when you'd rather not ${service.purpose.startsWith("verify") ? "use your personal SIM" : "hand over your personal number"}. Real SIM-based numbers across ${reach}, ${price}, and you only pay once a code actually lands.${success}`,
   ];
@@ -124,7 +124,7 @@ function buildFaq(
     {
       question: `How much does a ${service.name} verification number cost?`,
       answer: lowPrice
-        ? `${service.name} numbers start at ${lowPrice} per SMS received. The exact price depends on the country you choose and is always shown before you confirm the order. You are only charged when a code is delivered — if none arrives within the 20-minute window, your balance is refunded automatically.`
+        ? `${service.name} numbers start at ${lowPrice} per SMS received. The exact price depends on the country you choose and is always shown before you confirm the order. You are only charged when a code is delivered. If none arrives within the 20-minute window, your balance is refunded automatically.`
         : `${service.name} numbers are priced per SMS received and vary by country. The exact price is shown before you confirm, and you are only charged when a code is delivered.`,
     },
     {
@@ -262,7 +262,7 @@ export default async function ServicePage({
               {
                 n: "03",
                 t: "Read the code",
-                d: `Request the code from ${service.name}. It appears live in your dashboard — copy and you're done.`,
+                d: `Request the code from ${service.name}. It appears live in your dashboard. Copy and you're done.`,
               },
             ].map((step) => (
               <li

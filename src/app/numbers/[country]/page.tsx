@@ -58,7 +58,7 @@ export async function generateMetadata({
   const available = rows.filter((r) => r.quote).length;
 
   const short = searchName(country);
-  const title = `Temporary ${short} Phone Numbers \u2014 Receive SMS Online`;
+  const title = `Temporary ${short} Phone Numbers | Receive SMS Online`;
   const description = low
     ? `Receive SMS online with a temporary ${short} phone number from ${formatPrice(low.price)} per code. Real ${country.name} SIM, ${available}+ services including WhatsApp, Telegram and Google. Automatic refund if no code arrives.`
     : `Receive SMS online with a real SIM-based temporary ${short} phone number. Genuine ${country.name} mobile line, pay per code received, automatic refund if none arrives.`;
@@ -92,7 +92,7 @@ function introCopy(
     `A temporary ${country.adjective} number gives you a local ${flagEmoji(country.iso)} ${country.iso} mobile line that receives SMS just like a physical phone. We currently price ${serviceCount} services on ${country.name} numbers, ${price}.${success}`,
     `Some platforms only accept a local number, or behave differently depending on where the number is registered. These ${country.name} numbers come from real SIM cards in ${country.name}, cover ${serviceCount} services, and are ${price}.${success}`,
     `Verifying an account that expects a ${country.adjective} number? Pick a service below, get a real ${country.name} SIM-based number in about three seconds, and read the code in your dashboard. ${serviceCount} services priced, ${price}.${success}`,
-    `${country.name} numbers on this page are real SIMs, not VoIP lines — which matters because most major platforms now reject VoIP. ${serviceCount} services are currently priced for ${country.name}, ${price}.${success}`,
+    `${country.name} numbers on this page are real SIMs, not VoIP lines. That matters because most major platforms now reject VoIP. ${serviceCount} services are currently priced for ${country.name}, ${price}.${success}`,
   ];
 
   const index = country.slug
@@ -113,7 +113,7 @@ function buildFaq(
     {
       question: `How much does a ${country.name} phone number cost?`,
       answer: lowPrice
-        ? `${country.name} numbers start at ${lowPrice} per SMS received, and the exact price depends on which service you're verifying. You pay only when a code is delivered — if none arrives inside the 20-minute window, the charge is refunded to your wallet automatically.`
+        ? `${country.name} numbers start at ${lowPrice} per SMS received, and the exact price depends on which service you're verifying. You pay only when a code is delivered. If none arrives inside the 20-minute window, the charge is refunded to your wallet automatically.`
         : `${country.name} numbers are priced per SMS received and vary by service. The price is always shown before you confirm, and you're only charged when a code arrives.`,
     },
     {
@@ -128,7 +128,7 @@ function buildFaq(
     },
     {
       question: `Can I keep a ${country.name} number long term?`,
-      answer: `The pay-per-SMS numbers on this page are single-use and stay active for 20 minutes. If you need the same ${country.adjective} number for days or weeks — for an account you'll log into repeatedly — we also offer long-term rentals, available from your dashboard once you sign in.`,
+      answer: `The pay-per-SMS numbers on this page are single-use and stay active for 20 minutes. If you need the same ${country.adjective} number for days or weeks (for an account you'll log into repeatedly), we also offer long-term rentals, available from your dashboard once you sign in.`,
     },
   ];
 }

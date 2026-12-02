@@ -103,7 +103,7 @@ export default function AdminOverviewPage() {
           <p className="text-[12px] mt-1" style={{ color: "var(--muted)" }}>
             <span className="font-mono">{money(float)}</span> remaining. Below{" "}
             <span className="font-mono">{money(LOW_FLOAT_USD)}</span> new orders
-            will start failing — top up the SMSPool account.
+            will start failing. Top up the SMSPool account.
           </p>
         </div>
       )}
@@ -122,7 +122,7 @@ export default function AdminOverviewPage() {
           <p className="text-[12px] mt-1" style={{ color: "var(--muted)" }}>
             <span className="font-mono">{money(simjuno?.balance)}</span> remaining,
             floor <span className="font-mono">{money(simjuno?.min_balance ?? 0)}</span>.
-            eSIM purchases are paused — top up at{" "}
+            eSIM purchases are paused. Top up at{" "}
             <a
               href="https://simjuno.com/dashboard/wallet"
               target="_blank"
@@ -154,7 +154,7 @@ export default function AdminOverviewPage() {
         <Metric label="Active rentals" value={stats ? String(stats.active_rentals) : null} loading={loading} />
         <Metric
           label="SMSPool float"
-          value={floatError ? "—" : float !== null ? money(float) : null}
+          value={floatError ? "Unknown" : float !== null ? money(float) : null}
           loading={loading}
           tone={floatError ? "var(--muted)" : lowFloat ? "var(--danger)" : "var(--accent)"}
           sub={floatError ? "unavailable" : undefined}
@@ -196,7 +196,7 @@ export default function AdminOverviewPage() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-mono text-[12px] truncate" style={{ color: "var(--foreground)" }}>
-                      {tx.email ?? "—"}
+                      {tx.email ?? "No email"}
                     </p>
                     <p className="font-mono text-[11px] mt-0.5" style={{ color: "var(--muted)" }}>
                       {dateTime(tx.created_at)}
@@ -250,7 +250,7 @@ function Metric({
         className="font-mono text-2xl font-medium"
         style={{ color: tone ?? (accent ? "var(--accent)" : "var(--foreground)") }}
       >
-        {loading && value === null ? "…" : (value ?? "—")}
+        {loading && value === null ? "…" : (value ?? "Unknown")}
       </p>
       {sub && (
         <p className="font-mono text-[11px] mt-1" style={{ color: "var(--muted)" }}>

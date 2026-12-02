@@ -28,7 +28,7 @@ export default function ActivationPanel({ profile }: { profile: EsimProfile }) {
   const doCopy = async (text: string, key: string) => {
     const ok = await copy(text, key);
     toast(
-      ok ? "Copied" : "Couldn't copy — select it manually",
+      ok ? "Copied" : "Couldn't copy. Select it manually",
       ok ? "success" : "error",
     );
   };
@@ -90,19 +90,19 @@ export default function ActivationPanel({ profile }: { profile: EsimProfile }) {
         <ol className="space-y-1.5">
           {(profile.activation_string
             ? [
-                <>Tap <b>Install on iPhone</b> below — or scan the QR with another device.</>,
+                <>Tap <b>Install on iPhone</b> below, or scan the QR with another device.</>,
                 <>No iPhone? On Android go to <b>Settings → Network → SIMs → Add eSIM</b> and paste the activation string.</>,
                 <>
                   When asked, allow the line to activate and set it as your{" "}
                   <b>default data line</b>.
                 </>,
                 <>
-                  Turn <b>Data Roaming ON</b> for this line — data won&apos;t flow without it.
+                  Turn <b>Data Roaming ON</b> for this line. Data won&apos;t flow without it.
                   Calls/SMS stay on your primary SIM.
                 </>,
                 <>
                   Wait for a signal, then load a page. The clock starts on first
-                  connection{profile.expires_at ? " — see expiry below" : ""}.
+                  connection{profile.expires_at ? " (see expiry below)" : ""}.
                 </>,
               ]
             : [
@@ -187,7 +187,7 @@ export default function ActivationPanel({ profile }: { profile: EsimProfile }) {
       {profile.iccid && <MiniField label="ICCID" value={profile.iccid} />}
 
       <p className="text-[11px] leading-relaxed" style={{ color: "var(--muted)" }}>
-        Data-only eSIM — no phone number, calls or SMS. Your WhatsApp/Telegram
+        Data-only eSIM. No phone number, calls or SMS. Your WhatsApp/Telegram
         stay tied to your physical SIM.
       </p>
     </div>

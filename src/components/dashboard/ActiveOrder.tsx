@@ -48,7 +48,7 @@ export default function ActiveOrder({
 
   const doCopy = async (text: string, key: string) => {
     const ok = await copy(text, key);
-    if (!ok) toast("Couldn't copy — select it manually", "error");
+    if (!ok) toast("Couldn't copy. Select it manually", "error");
   };
 
   const fireConfetti = useCallback(() => {
@@ -221,7 +221,7 @@ export default function ActiveOrder({
                   className="text-[11px] uppercase font-mono mb-1"
                   style={{ color: "var(--accent)", letterSpacing: "0.12em" }}
                 >
-                  Your code — tap to copy
+                  Your code (tap to copy)
                 </div>
                 <div
                   className="font-mono font-bold"
@@ -329,8 +329,8 @@ export default function ActiveOrder({
                 </span>
               </button>
               <p className="text-xs mb-4" style={{ color: "var(--muted)" }}>
-                Paste this number into {order.service}, then keep this tab open —
-                the code appears here automatically.
+                Paste this number into {order.service}, then keep this tab open.
+                The code appears here automatically.
               </p>
 
               <div
@@ -415,7 +415,7 @@ export default function ActiveOrder({
               className="w-full py-3 rounded-lg font-semibold text-sm"
               style={{ backgroundColor: "var(--line)", color: "var(--foreground)" }}
             >
-              Order expired — Dismiss
+              Order expired. Dismiss
             </button>
           )}
         </div>

@@ -35,7 +35,7 @@ export default function PriceRow({
       )}
 
       <span className="text-muted hidden md:block shrink-0 w-20 text-right">
-        {quote?.successRate ? `${quote.successRate}%` : "—"}
+        {quote?.successRate ? `${quote.successRate}%` : ""}
       </span>
 
       <span className="shrink-0 w-20 text-right">

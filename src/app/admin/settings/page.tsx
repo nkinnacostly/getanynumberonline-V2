@@ -48,7 +48,7 @@ export default function AdminSettingsPage() {
         Fraud settings
       </h1>
       <p className="text-[13px] mb-6" style={{ color: "var(--muted)" }}>
-        Live values. A change applies to the next order or top-up — nothing is
+        Live values. A change applies to the next order or top-up. Nothing is
         re-evaluated retroactively.
       </p>
 

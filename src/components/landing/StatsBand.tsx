@@ -10,7 +10,7 @@ const STATS = [
   {
     value: "1,300+",
     label: "services supported",
-    note: "From WhatsApp and Telegram to OpenAI — pick a service, get a number.",
+    note: "From WhatsApp and Telegram to OpenAI. Pick a service, get a number.",
   },
   {
     value: "94%",

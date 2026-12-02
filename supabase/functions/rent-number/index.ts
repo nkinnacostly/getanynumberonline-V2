@@ -149,7 +149,7 @@ Deno.serve(async (req) => {
     if (clientRaw !== undefined && clientRaw !== null) {
       const sent = parseFloat(String(clientRaw));
       if (!isNaN(sent) && Math.abs(sent - raw) > 0.001) {
-        return errorResponse("Price mismatch — refresh and try again", 400);
+        return errorResponse("Price mismatch. Refresh and try again", 400);
       }
     }
 

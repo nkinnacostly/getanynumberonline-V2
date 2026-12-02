@@ -10,7 +10,7 @@ export async function GET() {
     "@context: https://llms.txt/context.json",
     `Site: gottenynumberonline.com`,
     `Title: GetAnyNumberOnline`,
-    `Description: Get real SIM-based temporary phone numbers instantly. Receive SMS verification codes for 1,300+ services across 150+ countries. Pay only when a code arrives — automatic refund if it doesn't.`,
+    `Description: Get real SIM-based temporary phone numbers instantly. Receive SMS verification codes for 1,300+ services across 150+ countries. Pay only when a code arrives. Automatic refund if it doesn't.`,
     `Sections: SMS Verification Numbers, eSIM Data Plans, Competitor Comparisons, Temporary Numbers`,
     `Contact: support@getanynumberonline.com`,
     `License: MIT`,

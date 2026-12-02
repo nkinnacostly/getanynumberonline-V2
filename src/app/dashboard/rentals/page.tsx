@@ -169,7 +169,7 @@ export default function RentalsPage() {
         rental_id: rentalId,
       });
       if (data.refunded) {
-        toast("Rental cancelled — refund credited.", "success");
+        toast("Rental cancelled. Refund credited.", "success");
       } else {
         toast("Rental cancelled.", "success");
       }
@@ -284,13 +284,13 @@ export default function RentalsPage() {
               marginBottom: "16px",
             }}
           >
-            Rental numbers support SMS only — voice calls are not supported.
+            Rental numbers support SMS only. Voice calls are not supported.
           </p>
 
           <div className="space-y-5">
             <div ref={dropRef}>
               <label className="block text-[12px] text-muted mb-1.5">
-                Step 1 — Rental type
+                Step 1: Rental type
               </label>
               <div className="relative">
                 <input
@@ -343,7 +343,7 @@ export default function RentalsPage() {
 
             <div>
               <label className="block text-[12px] text-muted mb-1.5">
-                Step 2 — Duration
+                Step 2: Duration
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {DURATIONS.map((d) => {
@@ -421,7 +421,7 @@ export default function RentalsPage() {
                   Renting…
                 </>
               ) : insufficient ? (
-                "Insufficient balance — Top up"
+                "Insufficient balance. Top up"
               ) : (
                 "Rent number"
               )}

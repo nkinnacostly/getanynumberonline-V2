@@ -139,7 +139,7 @@ export default function CampaignCalendarPage() {
           style={{ border: "1px solid var(--line)", backgroundColor: "var(--surface)" }}
         >
           <p className="text-[10px] uppercase tracking-wider mb-2" style={{ color: "var(--muted)" }}>
-            Undated drafts {picked ? "— now pick a day" : "— tap one, then tap a day"}
+            Undated drafts{picked ? ": now pick a day" : ": tap one, then tap a day"}
           </p>
           <div className="flex flex-wrap gap-2">
             {backlog.map((b) => (

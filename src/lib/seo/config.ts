@@ -12,7 +12,7 @@ export const SITE_NAME = "GetAnyNumberOnline";
 export const SITE_TAGLINE = "Temporary Phone Numbers for SMS Verification";
 
 export const SITE_DESCRIPTION =
-  "Get real SIM-based temporary phone numbers instantly. Receive SMS verification codes for 1,300+ services across 150+ countries. Pay only when a code arrives — automatic refund if it doesn't.";
+  "Get real SIM-based temporary phone numbers instantly. Receive SMS verification codes for 1,300+ services across 150+ countries. Pay only when a code arrives. Automatic refund if it doesn't.";
 
 /** Absolute URL for a site-relative path. */
 export function absoluteUrl(path = "/"): string {

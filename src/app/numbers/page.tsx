@@ -18,12 +18,12 @@ import { breadcrumbSchema } from "@/lib/seo/jsonld";
  * Home -> hub -> leaf gives the crawler a reason to go there.
  */
 export const metadata: Metadata = {
-  title: `Temporary Phone Numbers by Country — ${SITE_NAME}`,
+  title: `Temporary Phone Numbers by Country | ${SITE_NAME}`,
   description:
-    "Every country we sell temporary SMS numbers in — USA, UK, Nigeria, India, Germany and more. Pick a country to see live prices and which services work on it.",
+    "Every country we sell temporary SMS numbers in: USA, UK, Nigeria, India, Germany and more. Pick a country to see live prices and which services work on it.",
   alternates: { canonical: absoluteUrl("/numbers") },
   openGraph: {
-    title: `Temporary Phone Numbers by Country — ${SITE_NAME}`,
+    title: `Temporary Phone Numbers by Country | ${SITE_NAME}`,
     description:
       "Every country we sell temporary SMS numbers in, with live prices per country.",
     url: absoluteUrl("/numbers"),
@@ -61,7 +61,7 @@ export default function NumbersHubPage() {
           <p className="text-muted text-base sm:text-lg leading-relaxed max-w-2xl">
             Real SIM-based numbers in {COUNTRIES.length} countries, rented by the
             message or by the month. Every number receives SMS verification codes
-            from the services that work in that country — pick one to see live
+            from the services that work in that country. Pick one to see live
             prices and success rates.
           </p>
         </section>

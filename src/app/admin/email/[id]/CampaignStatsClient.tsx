@@ -65,7 +65,7 @@ export default function CampaignStatsClient({ campaignId }: { campaignId: string
   // Rates are quoted against DELIVERED, not against everyone we tried to mail.
   // An open rate diluted by bounces flatters nobody and misleads everyone.
   const pct = (n: number) =>
-    t && t.delivered > 0 ? `${Math.round((n / t.delivered) * 100)}%` : "—";
+    t && t.delivered > 0 ? `${Math.round((n / t.delivered) * 100)}%` : "";
 
   return (
     <div>
@@ -129,7 +129,7 @@ export default function CampaignStatsClient({ campaignId }: { campaignId: string
               not in a footnote nobody reads. */}
           <p className="text-[12px] mb-6" style={{ color: "var(--muted)" }}>
             Opens are approximate. Apple Mail and Gmail pre-load images for
-            privacy, which registers as an open nobody made — read the number as
+            privacy, which registers as an open nobody made. Read the number as
             a direction, not a count. Clicks are reliable.
           </p>
         </>
@@ -184,14 +184,14 @@ export default function CampaignStatsClient({ campaignId }: { campaignId: string
             <Td hide="sm" mono color={r.opened_at ? "var(--accent)" : "var(--muted)"}>
               {r.opened_at
                 ? `${dateTime(r.opened_at)}${r.open_count > 1 ? ` ×${r.open_count}` : ""}`
-                : "—"}
+                : "No"}
             </Td>
             <Td hide="md" mono color={r.clicked_at ? "var(--accent)" : "var(--muted)"}>
-              {r.clicked_at ? dateTime(r.clicked_at) : "—"}
+              {r.clicked_at ? dateTime(r.clicked_at) : "No"}
             </Td>
             <Td hide="lg" color="var(--muted)">
               <span className="block truncate max-w-[240px] text-[12px]">
-                {r.bounce_detail ?? r.error ?? "—"}
+                {r.bounce_detail ?? r.error ?? "None"}
               </span>
             </Td>
           </Tr>
