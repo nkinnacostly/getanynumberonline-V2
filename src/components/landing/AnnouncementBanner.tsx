@@ -58,7 +58,7 @@ export default function AnnouncementBanner() {
         {/* Claim + how it works */}
         <p className="text-[13px] leading-relaxed min-w-0 flex-1">
           <strong className="font-semibold">
-            Data-only eSIMs are here — instant data in 190+ countries.
+            Data-only eSIMs are here. Instant data in 190+ countries.
           </strong>{" "}
           <span className="text-paper/70">
             Pick a destination, pay from your wallet, scan the QR and turn on

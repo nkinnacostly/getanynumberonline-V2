@@ -16,7 +16,7 @@ export default function CtaBand() {
         </h2>
         <p className="text-paper/65 text-base sm:text-lg max-w-xl mx-auto mb-10">
           Top up your wallet and receive your next verification code in
-          seconds — on a real number, backed by an automatic refund.
+          seconds, on a real number backed by an automatic refund.
         </p>
         <Link
           href="/auth"

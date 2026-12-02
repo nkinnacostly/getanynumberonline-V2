@@ -93,7 +93,7 @@ export default function RentalCard({
     return { daysLeft: d, expiresLabel: dateStr };
   }, [rental.expires_at]);
 
-  const phone = rental.phone_number ?? "—";
+  const phone = rental.phone_number ?? "Not assigned";
   const statusColor = "var(--accent)";
 
   const loadMessagesFromDb = useCallback(async () => {
@@ -303,14 +303,14 @@ export default function RentalCard({
                     />
                     <DetailRow
                       label="sender"
-                      value={m.sender?.trim() ? m.sender : "—"}
+                      value={m.sender?.trim() ? m.sender : "Unknown"}
                     />
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:gap-2">
                       <span className="text-muted w-24 shrink-0 text-[13px]">
                         message
                       </span>
                       <span className="font-mono text-[13px] text-foreground whitespace-pre-wrap break-words flex-1 min-w-0 text-left">
-                        {m.full_sms || "—"}
+                        {m.full_sms || "No text"}
                       </span>
                     </div>
                     {m.code ? (

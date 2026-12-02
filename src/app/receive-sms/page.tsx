@@ -15,12 +15,12 @@ import { breadcrumbSchema } from "@/lib/seo/jsonld";
  * /receive-sms, which until now did not exist.
  */
 export const metadata: Metadata = {
-  title: `Receive SMS Online — Every Service — ${SITE_NAME}`,
+  title: `Receive SMS Online | Every Service | ${SITE_NAME}`,
   description:
     "Receive SMS verification codes for WhatsApp, Telegram, Google, Instagram, TikTok and more. Pick a service to see which countries work and what a code costs.",
   alternates: { canonical: absoluteUrl("/receive-sms") },
   openGraph: {
-    title: `Receive SMS Online — Every Service — ${SITE_NAME}`,
+    title: `Receive SMS Online | Every Service | ${SITE_NAME}`,
     description:
       "Every app we deliver SMS verification codes for, with live prices per service.",
     url: absoluteUrl("/receive-sms"),

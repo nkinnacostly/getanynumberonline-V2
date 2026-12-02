@@ -24,8 +24,8 @@ export async function generateMetadata({
   const rival = findCompetitor(slug);
   if (!rival) return {};
 
-  const title = `${SITE_NAME} vs ${rival.name} — Honest Comparison`;
-  const description = `How ${SITE_NAME} and ${rival.name} compare on number type, pricing, refunds and coverage — including when ${rival.name} is the better choice.`;
+  const title = `${SITE_NAME} vs ${rival.name} | Honest Comparison`;
+  const description = `How ${SITE_NAME} and ${rival.name} compare on number type, pricing, refunds and coverage, including when ${rival.name} is the better choice.`;
 
   return {
     title,
@@ -113,7 +113,7 @@ export default async function ComparePage({
 
           <p className="text-muted text-base sm:text-lg leading-relaxed max-w-2xl">
             {rival.summary} Both services solve the same problem, so this page
-            sets out the differences plainly — including where {rival.name} is
+            sets out the differences plainly, including where {rival.name} is
             the better pick.
           </p>
         </section>
@@ -124,7 +124,7 @@ export default async function ComparePage({
           <p className="text-xs text-muted mt-6 leading-relaxed">
             Details in the {SITE_NAME} column reflect how our service works
             today. Details in the {rival.name} column are drawn from their
-            public documentation and are summarised in general terms — check
+            public documentation and are summarised in general terms. Check
             their site for current pricing and policies, which can change
             without notice.
           </p>

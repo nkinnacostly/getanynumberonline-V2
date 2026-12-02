@@ -50,13 +50,13 @@ function unlinkFailureMessage(e: unknown): string {
     );
     return (
       "We could not disconnect Google automatically. Your account is " +
-      "unchanged — email support and we will separate them for you."
+      "unchanged. Email support and we will separate them for you."
     );
   }
 
   return (
     (err?.message ? `${err.message}. ` : "") +
-    "Your account is unchanged — you can still sign in either way."
+    "Your account is unchanged. You can still sign in either way."
   );
 }
 
@@ -137,7 +137,7 @@ function Linked() {
           Google disconnected
         </h1>
         <p className="text-[13px] text-muted mb-6 leading-relaxed">
-          Your original account is untouched — same balance, same history — and
+          Your original account is untouched (same balance, same history), and
           you can still sign in with your email and password.
         </p>
         <p className="text-[13px] text-muted mb-6 leading-relaxed">
@@ -176,7 +176,7 @@ function Linked() {
           color: "var(--foreground)",
         }}
       >
-        From now on either way in works — Google, or your email and password.
+        From now on either way in works: Google, or your email and password.
         Nothing about your password has changed.
       </div>
 
@@ -220,7 +220,7 @@ function Linked() {
 
       <p className="mt-4 text-[11px] text-muted leading-relaxed">
         Disconnecting leaves your existing account exactly as it was. A separate
-        account needs a different email address — one address belongs to one
+        account needs a different email address. One address belongs to one
         account.
       </p>
     </AuthCard>

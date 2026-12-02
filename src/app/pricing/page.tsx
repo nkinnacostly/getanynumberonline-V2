@@ -24,12 +24,12 @@ import {
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Pricing — Temporary Phone Number Costs Per SMS",
+  title: "Pricing | Temporary Phone Number Costs Per SMS",
   description:
-    "Live per-SMS pricing for temporary phone numbers across popular services and countries. Pay only when a verification code arrives — automatic refund if it doesn't.",
+    "Live per-SMS pricing for temporary phone numbers across popular services and countries. Pay only when a verification code arrives. Automatic refund if it doesn't.",
   alternates: { canonical: "/pricing" },
   openGraph: {
-    title: `Pricing — Temporary Phone Number Costs Per SMS | ${SITE_NAME}`,
+    title: `Pricing | Temporary Phone Number Costs Per SMS | ${SITE_NAME}`,
     description:
       "Live per-SMS pricing across popular services and countries. Pay only when a code arrives.",
     url: "/pricing",
@@ -89,7 +89,7 @@ export default async function PricingPage() {
             Pricing
           </h1>
           <p className="text-muted text-base sm:text-lg max-w-2xl">
-            You pay per verification code received — never a subscription.
+            You pay per verification code received, never a subscription.
             {low && (
               <>
                 {" "}
@@ -160,7 +160,7 @@ export default async function PricingPage() {
             Prices are live wholesale rates plus our margin, refreshed hourly,
             and shown in USD. The exact price is always displayed before you
             confirm an order. Rows marked <span className="font-mono">n/a</span>{" "}
-            have no stock for that combination right now — check back or pick a
+            have no stock for that combination right now. Check back or pick a
             different country. Success rate is the provider&apos;s recent
             delivery rate for that service and country.
           </p>

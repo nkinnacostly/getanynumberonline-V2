@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
     if (clientRaw !== undefined && clientRaw !== null) {
       const sent = parseFloat(String(clientRaw));
       if (!isNaN(sent) && Math.abs(sent - pkg.raw_price) > 0.001) {
-        return errorResponse("Price changed — refresh and try again", 409);
+        return errorResponse("Price changed. Refresh and try again", 409);
       }
     }
 
@@ -272,7 +272,7 @@ Deno.serve(async (req) => {
         })
         .eq("id", esimId);
       return errorResponse(
-        "We couldn't confirm your eSIM order. It's being checked automatically — you'll be refunded within minutes if it didn't go through.",
+        "We couldn't confirm your eSIM order. It's being checked automatically. You'll be refunded within minutes if it didn't go through.",
         503,
       );
     }

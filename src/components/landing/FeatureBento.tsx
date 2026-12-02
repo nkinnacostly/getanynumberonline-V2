@@ -19,12 +19,12 @@ const FEATURES = [
   {
     icon: Clock,
     title: "20-minute sessions, auto-refund",
-    desc: "Every session stays live for 20 minutes. If no SMS lands, the refund is automatic — no tickets, no support queue.",
+    desc: "Every session stays live for 20 minutes. If no SMS lands, the refund is automatic. No tickets, no support queue.",
   },
   {
     icon: Calendar,
     title: "Rentals & eSIM data",
-    desc: "Keep a number long-term for repeat logins, or install a data-only eSIM for your next trip — both from the same dashboard.",
+    desc: "Keep a number long-term for repeat logins, or install a data-only eSIM for your next trip, both from the same dashboard.",
   },
 ];
 
@@ -37,7 +37,7 @@ export default function FeatureBento() {
           <span className="text-accent">one dashboard</span>
         </h2>
         <p className="text-muted text-base">
-          Order numbers, read codes, manage rentals and top up — without
+          Order numbers, read codes, manage rentals and top up without
           juggling tools.
         </p>
       </div>

@@ -203,7 +203,7 @@ export default function HistoryClient({
       {loadError ? (
         <div className="text-center py-16">
           <p className="text-sm mb-2" style={{ color: "var(--danger)" }} role="alert">
-            We could not load your {tab}. Your records are safe — please
+            We could not load your {tab}. Your records are safe. Please
             refresh, and contact support if this keeps happening.
           </p>
         </div>
@@ -249,14 +249,14 @@ export default function HistoryClient({
                       <div className="flex items-center gap-2 flex-wrap">
                         {statusBadge(o.status)}
                         <span className="text-[13px]" style={{ color: "var(--foreground)" }}>
-                          {o.service_name || "—"}
+                          {o.service_name || "Unknown service"}
                         </span>
                       </div>
                       <div
                         className="font-mono text-[11px] mt-1 truncate"
                         style={{ color: "var(--muted)" }}
                       >
-                        <LocalTime iso={o.created_at} options={SHORT_DATETIME} /> · {o.country_name || "—"}
+                        <LocalTime iso={o.created_at} options={SHORT_DATETIME} /> · {o.country_name || "Unknown country"}
                         {o.phone_number ? ` · ${o.phone_number}` : ""}
                       </div>
                     </div>

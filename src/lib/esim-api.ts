@@ -127,7 +127,7 @@ export async function fetchEsimProfile(esimId: string): Promise<{
 
 /** Bytes -> a compact "1.5 GB" / "820 MB" label. */
 export function formatBytes(bytes: number | null | undefined): string {
-  if (bytes === null || bytes === undefined || isNaN(bytes)) return "—";
+  if (bytes === null || bytes === undefined || isNaN(bytes)) return "Unknown";
   const gb = bytes / 1024 ** 3;
   if (gb >= 1) return `${Math.round(gb * 100) / 100} GB`;
   const mb = bytes / 1024 ** 2;

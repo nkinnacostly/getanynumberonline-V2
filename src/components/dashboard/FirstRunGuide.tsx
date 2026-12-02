@@ -17,7 +17,7 @@ const STEPS = [
   {
     n: 3,
     title: "Get your code",
-    body: "Your SMS code lands here in seconds — tap to copy and you're done.",
+    body: "Your SMS code lands here in seconds. Tap to copy and you're done.",
   },
 ];
 

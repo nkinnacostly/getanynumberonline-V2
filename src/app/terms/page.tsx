@@ -41,7 +41,7 @@ export default function TermsPage() {
               phone numbers for SMS verification purposes. Users may purchase
               access to virtual phone numbers to receive one-time verification
               codes from third-party services. The Service is intended for
-              legitimate verification use only — creating accounts, recovering
+              legitimate verification use only: creating accounts, recovering
               passwords, and verifying identity with platforms that require SMS
               confirmation.
             </p>

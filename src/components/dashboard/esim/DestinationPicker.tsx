@@ -55,7 +55,7 @@ export default function DestinationPicker({
   return (
     <div>
       <label className="block text-[12px] mb-1.5" style={{ color: "var(--muted)" }}>
-        Step 1 — Where do you need data?
+        Step 1: Where do you need data?
       </label>
 
       {/* Coverage type */}

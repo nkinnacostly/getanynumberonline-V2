@@ -157,7 +157,7 @@ export function useTopup(): UseTopup {
       };
       if (typeof w.FlutterwaveCheckout !== "function") {
         toast(
-          "Payment window is still loading — try again in a moment",
+          "Payment window is still loading. Try again in a moment",
           "error",
         );
         return;

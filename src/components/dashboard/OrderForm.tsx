@@ -221,7 +221,7 @@ export default function OrderForm({
         {/* Step 1 — Service */}
         <div ref={svcRef}>
           <label className="block text-[12px] text-muted mb-1.5">
-            Step 1 — Service
+            Step 1: Service
           </label>
           <div className="relative">
             <input
@@ -270,7 +270,7 @@ export default function OrderForm({
         {/* Step 2 — Country */}
         <div ref={ctyRef}>
           <label className="block text-[12px] text-muted mb-1.5">
-            Step 2 — Country
+            Step 2: Country
           </label>
           <div className="relative">
             <input
@@ -338,7 +338,7 @@ export default function OrderForm({
                 ${price.toFixed(2)}
               </span>
             ) : (
-              <span className="text-[13px] text-muted">—</span>
+              <span className="text-[13px] text-muted">Unavailable</span>
             )}
           </div>
         )}

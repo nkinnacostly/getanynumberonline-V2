@@ -33,7 +33,7 @@ function UserCell({ email }: { email: string | null }) {
   return (
     <Td mono>
       <span className="block truncate max-w-[160px] sm:max-w-[220px]">
-        {email ?? "—"}
+        {email ?? "No email"}
       </span>
     </Td>
   );
@@ -69,9 +69,9 @@ export function OrdersTable({
         <Tr key={o.id}>
           <Td hide={dateHide} mono color="var(--muted)">{dateTime(o.created_at)}</Td>
           {showUser && <UserCell email={o.email} />}
-          <Td hide="sm">{o.service_name ?? "—"}</Td>
-          <Td hide="lg" color="var(--muted)">{o.country_name ?? "—"}</Td>
-          <Td hide="sm" mono>{o.smspool_number ?? "—"}</Td>
+          <Td hide="sm">{o.service_name ?? "Unknown"}</Td>
+          <Td hide="lg" color="var(--muted)">{o.country_name ?? "Unknown"}</Td>
+          <Td hide="sm" mono>{o.smspool_number ?? "Not assigned"}</Td>
           <Td><StatusBadge status={o.status} /></Td>
           <Td mono align="right">{money(o.cost)}</Td>
         </Tr>
@@ -112,10 +112,10 @@ export function RentalsTable({
         <Tr key={r.id}>
           <Td hide={dateHide} mono color="var(--muted)">{dateTime(r.created_at)}</Td>
           {showUser && <UserCell email={r.email} />}
-          <Td hide="sm">{r.service_name ?? "—"}</Td>
-          <Td hide="lg" color="var(--muted)">{r.country_name ?? "—"}</Td>
-          <Td hide="sm" mono>{r.phone_number ?? "—"}</Td>
-          <Td hide="lg" mono align="right">{r.days ?? "—"}</Td>
+          <Td hide="sm">{r.service_name ?? "Unknown"}</Td>
+          <Td hide="lg" color="var(--muted)">{r.country_name ?? "Unknown"}</Td>
+          <Td hide="sm" mono>{r.phone_number ?? "Not assigned"}</Td>
+          <Td hide="lg" mono align="right">{r.days ?? ""}</Td>
           <Td hide="md" mono color="var(--muted)">{shortDate(r.expires_at)}</Td>
           <Td><StatusBadge status={r.status} /></Td>
           <Td mono align="right">{money(r.cost)}</Td>
@@ -163,11 +163,11 @@ export function TransactionsTable({
               {money(t.amount)}
             </Td>
             <Td hide="sm" mono align="right" color="var(--muted)">
-              {t.balance_after === null ? "—" : money(t.balance_after)}
+              {t.balance_after === null ? "" : money(t.balance_after)}
             </Td>
             <Td hide={showUser ? "lg" : "sm"} color="var(--muted)">
               <span className="block truncate max-w-[220px]">
-                {t.provider === "admin" ? `[admin] ${t.note ?? ""}` : (t.note ?? "—")}
+                {t.provider === "admin" ? `[admin] ${t.note ?? ""}` : (t.note ?? "")}
               </span>
             </Td>
           </Tr>

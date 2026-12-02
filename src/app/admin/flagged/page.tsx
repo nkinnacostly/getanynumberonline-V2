@@ -78,8 +78,8 @@ export default function AdminFlaggedPage() {
         </span>
       </div>
       <p className="text-[13px] mb-6" style={{ color: "var(--muted)" }}>
-        Auto-flagged for review. Flagging never blocks ordering on its own —
-        these accounts are still trading until you act.
+        Auto-flagged for review. Flagging never blocks ordering on its own.
+        These accounts are still trading until you act.
       </p>
 
       {!loading && rows.length === 0 ? (

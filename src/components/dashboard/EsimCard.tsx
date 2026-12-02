@@ -129,7 +129,7 @@ export default function EsimCard({
     try {
       const { profile: loaded } = await fetchEsimProfile(esim.id);
       if (!loaded) {
-        toast("Activation details aren't ready yet — try again shortly", "error");
+        toast("Activation details aren't ready yet. Try again shortly", "error");
         setOpen(false);
       } else {
         setProfile(loaded);
@@ -211,7 +211,7 @@ export default function EsimCard({
               style={{ borderColor: "var(--warning)", borderTopColor: "transparent" }}
             />
             <p className="text-[12px]" style={{ color: "var(--muted)" }}>
-              Provisioning your eSIM — this usually takes under a minute.
+              Provisioning your eSIM. This usually takes under a minute.
             </p>
           </div>
         ) : (

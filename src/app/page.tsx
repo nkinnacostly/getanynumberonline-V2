@@ -34,17 +34,17 @@ const HOME_FAQ: FaqItem[] = [
   {
     question: "How long does my temporary number last?",
     answer:
-      "Each number stays active for 20 minutes from the moment it is assigned. That is enough time to request a code and receive it — most arrive within seconds. If you need a number for longer, for an account you will sign into repeatedly, we also offer long-term rentals from the dashboard.",
+      "Each number stays active for 20 minutes from the moment it is assigned. That is enough time to request a code and receive it. Most arrive within seconds. If you need a number for longer, for an account you will sign into repeatedly, we also offer long-term rentals from the dashboard.",
   },
   {
     question: "What happens if I don't receive an SMS?",
     answer:
-      "You are not charged. You only pay when a code is actually delivered. If the 20-minute window expires without an SMS, the amount is refunded to your wallet automatically — you do not need to contact support or open a ticket. You can also cancel before the code arrives and your balance is restored immediately.",
+      "You are not charged. You only pay when a code is actually delivered. If the 20-minute window expires without an SMS, the amount is refunded to your wallet automatically. You do not need to contact support or open a ticket. You can also cancel before the code arrives and your balance is restored immediately.",
   },
   {
     question: "Can I reuse a number?",
     answer:
-      "Not with a pay-per-SMS order. Each one gives you a number for a single verification, and once the session ends the number returns to the pool and may be reassigned. If you need the same number to stay yours — to receive repeated login codes, for example — use a long-term rental instead, which holds the number for the period you choose.",
+      "Not with a pay-per-SMS order. Each one gives you a number for a single verification, and once the session ends the number returns to the pool and may be reassigned. If you need the same number to stay yours (to receive repeated login codes, for example), use a long-term rental instead, which holds the number for the period you choose.",
   },
 ];
 
@@ -82,8 +82,8 @@ export default function Home() {
               <strong className="text-foreground font-semibold">
                 Temporary phone numbers for SMS verification.
               </strong>{" "}
-              Receive verification codes online from real SIM cards — not
-              VoIP — across 1,300+ services and 150+ countries.
+              Receive verification codes online from real SIM cards, not
+              VoIP, across 1,300+ services and 150+ countries.
             </p>
             <p className="text-muted text-sm max-w-md mb-10">
               Pay only when a code arrives. Automatic refund if it doesn&apos;t.

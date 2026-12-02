@@ -318,7 +318,7 @@ export const TEMPLATES: {
     id: "letter",
     label: "Letter",
     hint:
-      "No images, no button, no footer band — reads like a personal email. " +
+      "No images, no button, no footer band. Reads like a personal email. " +
       "The layout most likely to land in Gmail's Primary tab rather than Promotions.",
     hero: false,
   },
@@ -661,7 +661,7 @@ export const shortDate = (iso: string | null | undefined) =>
         month: "short",
         year: "2-digit",
       })
-    : "—";
+    : "Not set";
 
 export const dateTime = (iso: string | null | undefined) =>
   iso
@@ -671,4 +671,4 @@ export const dateTime = (iso: string | null | undefined) =>
         hour: "2-digit",
         minute: "2-digit",
       })
-    : "—";
+    : "Not set";

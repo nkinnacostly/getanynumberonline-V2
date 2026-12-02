@@ -26,7 +26,7 @@ export default function ServiceTicker() {
         {items.map((name, i) => (
           <span key={i} className="font-mono text-[13px] text-muted mx-4">
             {name}
-            <span className="ml-4">&mdash;</span>
+            <span className="ml-4">&middot;</span>
           </span>
         ))}
       </div>

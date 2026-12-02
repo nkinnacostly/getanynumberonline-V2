@@ -44,7 +44,7 @@ export default function AiWriter({
       if (mode === "one") {
         const res = await draftCampaign(brief.trim());
         onDraft(res.draft, res.campaign_id);
-        toast("Draft written and saved — review it below", "success");
+        toast("Draft written and saved. Review it below", "success");
       } else {
         const res = await planCampaigns(brief.trim(), count);
         setPlan(res.created);

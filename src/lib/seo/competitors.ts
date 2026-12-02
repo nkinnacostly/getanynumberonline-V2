@@ -58,10 +58,10 @@ export const COMPETITORS: Competitor[] = [
       // TODO(verify): confirm SMS-Activate's current refund window and whether
       // it is automatic or requires opening the activation. Do not publish a
       // specific claim until checked against their live terms.
-      { feature: "Refunds", us: OURS.refund, them: "Refund policy applies to unused activations — check their current terms for the exact window" },
+      { feature: "Refunds", us: OURS.refund, them: "Refund policy applies to unused activations. Check their current terms for the exact window" },
       { feature: "Session length", us: OURS.session, them: "Varies by service; typically a fixed window per activation" },
       // TODO(verify): confirm current minimum top-up and accepted methods.
-      { feature: "Minimum top-up", us: OURS.topup, them: "Multiple payment methods including crypto — confirm current minimum on their site" },
+      { feature: "Minimum top-up", us: OURS.topup, them: "Multiple payment methods including crypto. Confirm current minimum on their site" },
       { feature: "Catalogue", us: OURS.catalog, them: "Very large catalogue, generally wider than ours" },
       { feature: "Beyond SMS", us: OURS.extras, them: "Rentals available; check current eSIM availability" },
     ],
@@ -80,10 +80,10 @@ export const COMPETITORS: Competitor[] = [
       { feature: "Pricing model", us: OURS.pricing, them: "Pay per activation, with prices varying by service and country" },
       // TODO(verify): confirm 5SIM's refund mechanics before making any
       // comparative statement here.
-      { feature: "Refunds", us: OURS.refund, them: "Unused activations are refundable — confirm the current mechanics on their site" },
+      { feature: "Refunds", us: OURS.refund, them: "Unused activations are refundable. Confirm the current mechanics on their site" },
       { feature: "Session length", us: OURS.session, them: "Fixed activation window, length varies by product" },
       // TODO(verify): confirm current minimum deposit.
-      { feature: "Minimum top-up", us: OURS.topup, them: "Several deposit methods — confirm the current minimum on their site" },
+      { feature: "Minimum top-up", us: OURS.topup, them: "Several deposit methods. Confirm the current minimum on their site" },
       { feature: "Catalogue", us: OURS.catalog, them: "Broad service and country coverage" },
       { feature: "Beyond SMS", us: OURS.extras, them: "Focused primarily on SMS verification" },
     ],
@@ -101,10 +101,10 @@ export const COMPETITORS: Competitor[] = [
       { feature: "Number type", us: OURS.numbers, them: "Non-VoIP US numbers" },
       // TODO(verify): confirm TextVerified's current plan structure and prices
       // before describing them more specifically than this.
-      { feature: "Pricing model", us: OURS.pricing, them: "Credit and subscription options — confirm current plans and prices on their site" },
-      { feature: "Refunds", us: OURS.refund, them: "Refund terms depend on the plan — check their current policy" },
+      { feature: "Pricing model", us: OURS.pricing, them: "Credit and subscription options. Confirm current plans and prices on their site" },
+      { feature: "Refunds", us: OURS.refund, them: "Refund terms depend on the plan. Check their current policy" },
       { feature: "Session length", us: OURS.session, them: "Longer holds available, suited to extended use" },
-      { feature: "Minimum top-up", us: OURS.topup, them: "Plan-based — confirm current entry price on their site" },
+      { feature: "Minimum top-up", us: OURS.topup, them: "Plan-based. Confirm current entry price on their site" },
       { feature: "Catalogue", us: OURS.catalog, them: "Primarily US-focused coverage" },
       { feature: "Beyond SMS", us: OURS.extras, them: "Focused on verification and number rental" },
     ],

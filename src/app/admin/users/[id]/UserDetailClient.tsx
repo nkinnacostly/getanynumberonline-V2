@@ -94,7 +94,7 @@ export default function UserDetailClient({ userId }: { userId: string }) {
     // that plainly rather than asking "are you sure?".
     const prompt = resubscribing
       ? `Put ${user.email ?? "this user"} back on the marketing list? `
-        + "They unsubscribed themselves — only do this if they asked you to."
+        + "They unsubscribed themselves. Only do this if they asked you to."
       : `Unsubscribe ${user.email ?? "this user"} from marketing email?`;
     if (!confirm(prompt)) return;
 
@@ -252,7 +252,7 @@ export default function UserDetailClient({ userId }: { userId: string }) {
           mistaken for money this person actually paid. */}
       {user.credited_by_admin > 0 && (
         <p className="font-mono text-[11px] mb-4" style={{ color: "var(--muted)" }}>
-          Includes {money(user.credited_by_admin)} credited by an admin —{" "}
+          Includes {money(user.credited_by_admin)} credited by an admin.{" "}
           {money(totalIn)} in total, {money(user.spent_on_delivered)} of spend
           delivered a code.
         </p>

@@ -394,7 +394,7 @@ export default function CampaignComposer({
                   ? `New campaign, copied from “${copiedFrom}”. The original is untouched.`
                   : openedStatus === "scheduled"
                     ? "Editing a scheduled campaign. Saving a change returns it to a draft, so it needs testing and approving again."
-                    : "Editing a saved draft — your changes overwrite it."}
+                    : "Editing a saved draft. Your changes overwrite it."}
               </span>
               <button
                 onClick={reset}
@@ -629,7 +629,7 @@ export default function CampaignComposer({
             <Hint>
               Plain text with <b>##</b> headings, <b>-</b> bullets, <b>---</b>{" "}
               dividers, **bold** and [links](url). The unsubscribe footer is
-              added automatically — it is required, so it cannot be removed.
+              added automatically. It is required, so it cannot be removed.
             </Hint>
           </div>
 
@@ -674,7 +674,7 @@ export default function CampaignComposer({
                 {!ready
                   ? "Add a subject and a message."
                   : tested
-                    ? "Test delivered — check it before sending."
+                    ? "Test delivered. Check it before sending."
                     : "Send unlocks once you have sent yourself a test. Editing after a test resets it."}
               </span>
             )}

@@ -413,7 +413,7 @@ ${
       }</a></p>`
       : ""
   }
-<p style="margin:24px 0 0;line-height:1.6">&mdash; ${escapeHtml(from)}<br>
+<p style="margin:24px 0 0;line-height:1.6">${escapeHtml(from)}<br>
 <a href="${SITE}" style="color:${LINK}">getanynumberonline.com</a></p>
 <p style="margin:28px 0 0;font-size:12px;line-height:1.5;color:${MUTED}">
 You are receiving this because you have an account with us.
@@ -457,7 +457,7 @@ function footer(unsubUrl: string, to: string): string {
 <tr><td align="center" style="padding:18px 12px 4px;font:11px/1.6 ${SANS};color:${MUTED}">
 This email was sent to ${escapeHtml(to)} because you have an account at
 getanynumberonline.com.<br>
-Account and security email — password resets, order updates — is sent
+Account and security email (password resets, order updates) is sent
 separately and is not affected by unsubscribing.
 </td></tr></table>`;
 }
@@ -557,7 +557,7 @@ export function plainText(content: EmailContent, unsubUrl: string): string {
     headline && headline !== content.subject ? `${headline}\n` : "",
     content.body.trim(),
     cta ? `\n${(content.ctaLabel ?? "Open").trim()}: ${cta}` : "",
-    `\n---\nGetAnyNumberOnline — ${SITE}\nInstagram: ${INSTAGRAM}\nUnsubscribe: ${unsubUrl}`,
+    `\n---\nGetAnyNumberOnline | ${SITE}\nInstagram: ${INSTAGRAM}\nUnsubscribe: ${unsubUrl}`,
   ];
   return parts.filter(Boolean).join("\n");
 }

@@ -17,7 +17,7 @@ const POINTS = [
   {
     icon: Shield,
     title: "Passes strict platform checks",
-    desc: "Numbers are tied to physical carrier lines, so lookup databases read them as ordinary mobile numbers — not flagged VoIP ranges.",
+    desc: "Numbers are tied to physical carrier lines, so lookup databases read them as ordinary mobile numbers, not flagged VoIP ranges.",
   },
   {
     icon: Refresh,
