@@ -7,7 +7,7 @@ import {
   TOP_COUNTRY_SLUGS,
   TOP_SERVICE_SLUGS,
 } from "@/lib/seo/catalog";
-import { SITE_NAME } from "@/lib/seo/config";
+import { SITE_NAME, SOCIAL_PROFILES } from "@/lib/seo/config";
 
 /**
  * Shared marketing footer.
@@ -115,6 +115,21 @@ export default function SiteFooter() {
                   Privacy
                 </Link>
               </li>
+              {SOCIAL_PROFILES.map((profile) => (
+                <li key={profile.url}>
+                  {/* rel="me": this account is us, not a site we recommend.
+                      "Follow us on" because a bare "Instagram" reads as the
+                      Instagram service page that the footer also links. */}
+                  <a
+                    href={profile.url}
+                    className={linkCls}
+                    target="_blank"
+                    rel="me noopener noreferrer"
+                  >
+                    Follow us on {profile.name}
+                  </a>
+                </li>
+              ))}
               {/* TODO(brand): "API Docs" link removed — no public API
                   documentation exists yet. Restore this entry pointing at the
                   real docs URL once they ship. */}

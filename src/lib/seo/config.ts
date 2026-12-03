@@ -14,6 +14,16 @@ export const SITE_TAGLINE = "Temporary Phone Numbers for SMS Verification";
 export const SITE_DESCRIPTION =
   "Get real SIM-based temporary phone numbers instantly. Receive SMS verification codes for 1,300+ services across 150+ countries. Pay only when a code arrives. Automatic refund if it doesn't.";
 
+/**
+ * The brand's own accounts on other sites. One list feeds both the footer
+ * links and the Organization schema's `sameAs`, which is how Google ties
+ * these accounts to this site. Add an account only once it is live and
+ * posted to: a dead profile in `sameAs` vouches for nothing.
+ */
+export const SOCIAL_PROFILES = [
+  { name: "Instagram", url: "https://www.instagram.com/getanynumberonline/" },
+] as const;
+
 /** Absolute URL for a site-relative path. */
 export function absoluteUrl(path = "/"): string {
   return new URL(path, SITE_URL).toString();

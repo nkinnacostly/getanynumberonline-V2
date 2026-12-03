@@ -3,7 +3,13 @@
  * schema can never disagree with the canonical tags.
  */
 
-import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/config";
+import {
+  absoluteUrl,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+  SOCIAL_PROFILES,
+} from "@/lib/seo/config";
 
 export interface FaqItem {
   question: string;
@@ -22,6 +28,7 @@ export function organizationSchema() {
       url: absoluteUrl("/icon.svg"),
     },
     description: SITE_DESCRIPTION,
+    sameAs: SOCIAL_PROFILES.map((profile) => profile.url),
   };
 }
 
