@@ -18,7 +18,9 @@ import { breadcrumbSchema } from "@/lib/seo/jsonld";
  * Home -> hub -> leaf gives the crawler a reason to go there.
  */
 export const metadata: Metadata = {
-  title: `Temporary Phone Numbers by Country | ${SITE_NAME}`,
+  // The root layout's title template appends the brand; adding it here as
+  // well rendered "... | GetAnyNumberOnline | GetAnyNumberOnline".
+  title: "Temporary Phone Numbers by Country",
   description:
     "Every country we sell temporary SMS numbers in: USA, UK, Nigeria, India, Germany and more. Pick a country to see live prices and which services work on it.",
   alternates: { canonical: absoluteUrl("/numbers") },

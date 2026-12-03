@@ -46,6 +46,8 @@ export interface CountryEntry {
    * Only set where the abbreviation is what gets searched.
    */
   short?: string;
+  /** International dialling code, shown so people enter the number correctly. */
+  dial: string;
 }
 
 /** Title/H1 form: the searched abbreviation if there is one, else the name. */
@@ -91,31 +93,31 @@ export const SERVICES: ServiceEntry[] = [
 ];
 
 export const COUNTRIES: CountryEntry[] = [
-  { slug: "usa", name: "United States", id: 1, iso: "US", adjective: "US", short: "USA" },
-  { slug: "uk", name: "United Kingdom", id: 2, iso: "GB", adjective: "UK", short: "UK" },
-  { slug: "germany", name: "Germany", id: 24, iso: "DE", adjective: "German" },
-  { slug: "france", name: "France", id: 23, iso: "FR", adjective: "French" },
-  { slug: "netherlands", name: "Netherlands", id: 3, iso: "NL", adjective: "Dutch" },
-  { slug: "spain", name: "Spain", id: 55, iso: "ES", adjective: "Spanish" },
-  { slug: "italy", name: "Italy", id: 79, iso: "IT", adjective: "Italian" },
-  { slug: "poland", name: "Poland", id: 21, iso: "PL", adjective: "Polish" },
-  { slug: "sweden", name: "Sweden", id: 6, iso: "SE", adjective: "Swedish" },
-  { slug: "india", name: "India", id: 15, iso: "IN", adjective: "Indian" },
-  { slug: "indonesia", name: "Indonesia", id: 9, iso: "ID", adjective: "Indonesian" },
-  { slug: "philippines", name: "Philippines", id: 12, iso: "PH", adjective: "Philippine" },
-  { slug: "nigeria", name: "Nigeria", id: 14, iso: "NG", adjective: "Nigerian" },
-  { slug: "south-africa", name: "South Africa", id: 153, iso: "ZA", adjective: "South African" },
-  { slug: "brazil", name: "Brazil", id: 68, iso: "BR", adjective: "Brazilian" },
-  { slug: "mexico", name: "Mexico", id: 53, iso: "MX", adjective: "Mexican" },
-  { slug: "australia", name: "Australia", id: 159, iso: "AU", adjective: "Australian" },
-  { slug: "romania", name: "Romania", id: 13, iso: "RO", adjective: "Romanian" },
-  { slug: "portugal", name: "Portugal", id: 8, iso: "PT", adjective: "Portuguese" },
-  { slug: "ireland", name: "Ireland", id: 32, iso: "IE", adjective: "Irish" },
-  { slug: "ukraine", name: "Ukraine", id: 25, iso: "UA", adjective: "Ukrainian" },
-  { slug: "turkey", name: "Turkey", id: 60, iso: "TR", adjective: "Turkish" },
-  { slug: "vietnam", name: "Vietnam", id: 11, iso: "VN", adjective: "Vietnamese" },
-  { slug: "thailand", name: "Thailand", id: 52, iso: "TH", adjective: "Thai" },
-  { slug: "kenya", name: "Kenya", id: 16, iso: "KE", adjective: "Kenyan" },
+  { slug: "usa", name: "United States", id: 1, iso: "US", adjective: "US", short: "USA", dial: "+1" },
+  { slug: "uk", name: "United Kingdom", id: 2, iso: "GB", adjective: "UK", short: "UK", dial: "+44" },
+  { slug: "germany", name: "Germany", id: 24, iso: "DE", adjective: "German", dial: "+49" },
+  { slug: "france", name: "France", id: 23, iso: "FR", adjective: "French", dial: "+33" },
+  { slug: "netherlands", name: "Netherlands", id: 3, iso: "NL", adjective: "Dutch", dial: "+31" },
+  { slug: "spain", name: "Spain", id: 55, iso: "ES", adjective: "Spanish", dial: "+34" },
+  { slug: "italy", name: "Italy", id: 79, iso: "IT", adjective: "Italian", dial: "+39" },
+  { slug: "poland", name: "Poland", id: 21, iso: "PL", adjective: "Polish", dial: "+48" },
+  { slug: "sweden", name: "Sweden", id: 6, iso: "SE", adjective: "Swedish", dial: "+46" },
+  { slug: "india", name: "India", id: 15, iso: "IN", adjective: "Indian", dial: "+91" },
+  { slug: "indonesia", name: "Indonesia", id: 9, iso: "ID", adjective: "Indonesian", dial: "+62" },
+  { slug: "philippines", name: "Philippines", id: 12, iso: "PH", adjective: "Philippine", dial: "+63" },
+  { slug: "nigeria", name: "Nigeria", id: 14, iso: "NG", adjective: "Nigerian", dial: "+234" },
+  { slug: "south-africa", name: "South Africa", id: 153, iso: "ZA", adjective: "South African", dial: "+27" },
+  { slug: "brazil", name: "Brazil", id: 68, iso: "BR", adjective: "Brazilian", dial: "+55" },
+  { slug: "mexico", name: "Mexico", id: 53, iso: "MX", adjective: "Mexican", dial: "+52" },
+  { slug: "australia", name: "Australia", id: 159, iso: "AU", adjective: "Australian", dial: "+61" },
+  { slug: "romania", name: "Romania", id: 13, iso: "RO", adjective: "Romanian", dial: "+40" },
+  { slug: "portugal", name: "Portugal", id: 8, iso: "PT", adjective: "Portuguese", dial: "+351" },
+  { slug: "ireland", name: "Ireland", id: 32, iso: "IE", adjective: "Irish", dial: "+353" },
+  { slug: "ukraine", name: "Ukraine", id: 25, iso: "UA", adjective: "Ukrainian", dial: "+380" },
+  { slug: "turkey", name: "Turkey", id: 60, iso: "TR", adjective: "Turkish", dial: "+90" },
+  { slug: "vietnam", name: "Vietnam", id: 11, iso: "VN", adjective: "Vietnamese", dial: "+84" },
+  { slug: "thailand", name: "Thailand", id: 52, iso: "TH", adjective: "Thai", dial: "+66" },
+  { slug: "kenya", name: "Kenya", id: 16, iso: "KE", adjective: "Kenyan", dial: "+254" },
 ];
 
 /**

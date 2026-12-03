@@ -24,11 +24,16 @@ export async function generateMetadata({
   const rival = findCompetitor(slug);
   if (!rival) return {};
 
-  const title = `${SITE_NAME} vs ${rival.name} | Honest Comparison`;
-  const description = `How ${SITE_NAME} and ${rival.name} compare on number type, pricing, refunds and coverage, including when ${rival.name} is the better choice.`;
+  // Search Console: /compare/textverified took 144 impressions and no clicks,
+  // almost all for the bare brand ("textverified", "textverify"). Someone
+  // searching a rival's name is either going there or shopping around, and
+  // "alternative" is the word the second group uses. `absolute` keeps the
+  // layout template from appending the brand a second time.
+  const title = `${rival.name} Alternative: ${SITE_NAME} vs ${rival.name}`;
+  const description = `Looking for a ${rival.name} alternative? ${SITE_NAME} and ${rival.name} compared on number type, price per code, refunds and coverage, including when ${rival.name} is the better choice.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: `/compare/${rival.slug}` },
     openGraph: {

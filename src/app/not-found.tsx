@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteNav from "@/components/site/SiteNav";
 import { COUNTRIES, SERVICES } from "@/lib/seo/catalog";
-import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo/config";
+import { SITE_DESCRIPTION } from "@/lib/seo/config";
 
 /**
  * 404.
@@ -17,7 +17,7 @@ import { SITE_NAME, SITE_DESCRIPTION } from "@/lib/seo/config";
  * cheapest way to hand a lost crawler (or reader) somewhere real to go.
  */
 export const metadata: Metadata = {
-  title: `Page Not Found | ${SITE_NAME}`,
+  title: "Page Not Found",
   description: SITE_DESCRIPTION,
   // No `robots` override here on purpose. The 404 status code is what keeps
   // this out of the index, and setting it as well emitted a second, competing

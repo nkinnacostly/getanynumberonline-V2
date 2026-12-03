@@ -62,10 +62,18 @@ export async function generateMetadata({
   const low = cheapest(rows);
   const available = rows.filter((r) => r.quote).length;
 
-  const title = `Receive ${service.name} SMS Verification Code Online`;
+  // Search Console: /receive-sms/openai sat at position 9 for 505
+  // impressions and took 1.6% of the clicks. The searches were "openai
+  // verification code sms", "sms openai verification code" and "openai sms
+  // code": the service, the code, the SMS. The old title led with "Receive"
+  // and never said what it costs, so the price now sits in the title itself.
+  const reach = `${available} ${available === 1 ? "country" : "countries"}`;
+  const title = low
+    ? `${service.name} SMS Verification Code: Real Number from ${formatPrice(low.price)}`
+    : `${service.name} SMS Verification Code: Get a Real SIM Number`;
   const description = low
-    ? `Get a real SIM ${service.name} verification number from ${formatPrice(low.price)} per SMS, across ${available} countries. Code arrives in seconds. Automatic refund if it doesn't.`
-    : `Get a real SIM-based temporary number to receive your ${service.name} verification code. Pay per SMS, with an automatic refund if no code arrives.`;
+    ? `Get your ${service.name} verification code by SMS on a real SIM number, from ${formatPrice(low.price)}. ${reach} in stock, code in seconds, automatic refund if it never arrives.`
+    : `Get your ${service.name} verification code by SMS on a real SIM number. Pay per code received, with an automatic refund if it never arrives.`;
 
   return {
     title,
@@ -170,7 +178,7 @@ export default async function ServicePage({
         data={[
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Receive SMS", path: "/pricing" },
+            { name: "Receive SMS", path: "/receive-sms" },
             { name: service.name, path: `/receive-sms/${service.slug}` },
           ]),
           faqSchema(faq),
@@ -193,7 +201,7 @@ export default async function ServicePage({
           <nav aria-label="Breadcrumb" className="mb-6 font-mono text-xs text-muted">
             <Link href="/" className="hover:text-accent">Home</Link>
             <span className="mx-2">/</span>
-            <Link href="/pricing" className="hover:text-accent">Receive SMS</Link>
+            <Link href="/receive-sms" className="hover:text-accent">Receive SMS</Link>
             <span className="mx-2">/</span>
             <span className="text-foreground">{service.name}</span>
           </nav>

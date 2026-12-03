@@ -23,25 +23,14 @@ import {
 /** Prices move; regenerate hourly so the page stays honest without rebuilding. */
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Pricing | Temporary Phone Number Costs Per SMS",
-  description:
-    "Live per-SMS pricing for temporary phone numbers across popular services and countries. Pay only when a verification code arrives. Automatic refund if it doesn't.",
-  alternates: { canonical: "/pricing" },
-  openGraph: {
-    title: `Pricing | Temporary Phone Number Costs Per SMS | ${SITE_NAME}`,
-    description:
-      "Live per-SMS pricing across popular services and countries. Pay only when a code arrives.",
-    url: "/pricing",
-    type: "website",
-  },
-};
-
-export default async function PricingPage() {
+/**
+ * One row per service, priced across every column country. Called by both
+ * generateMetadata and the page; prices are memoised per pair, so the second
+ * call costs nothing.
+ */
+async function loadMatrix() {
   const services = servicesBySlugs(PRICING_SERVICE_SLUGS);
   const countries = countriesBySlugs(PRICING_COUNTRY_SLUGS);
-
-  // One row per service, priced across every column country.
   const table: { service: (typeof services)[number]; rows: ServicePrice[] }[] =
     await Promise.all(
       services.map(async (service) => ({
@@ -49,8 +38,41 @@ export default async function PricingPage() {
         rows: await getServicePrices(service, countries),
       })),
     );
+  return { table, allQuotes: table.flatMap((t) => t.rows) };
+}
 
-  const allQuotes = table.flatMap((t) => t.rows);
+/**
+ * Search Console: the page ranked 19 to 27 for "price for temp sms number" and
+ * "cheapest temp number provider" under a title that said only "Pricing". The
+ * title now uses the searched words and the live lowest price.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const { allQuotes } = await loadMatrix();
+  const low = cheapest(allQuotes);
+  const from = low ? formatPrice(low.price) : null;
+
+  const title = from
+    ? `Temp Number Prices: SMS Verification from ${from} per Code`
+    : "Temp Number Prices: SMS Verification Cost per Code";
+  const description = from
+    ? `Live price for a temp SMS number on every popular service and country, from ${from} per code. Pay only when the verification code arrives, with an automatic refund if it doesn't.`
+    : "Live price for a temp SMS number on every popular service and country. Pay only when the verification code arrives, with an automatic refund if it doesn't.";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: "/pricing" },
+    openGraph: {
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      url: "/pricing",
+      type: "website",
+    },
+  };
+}
+
+export default async function PricingPage() {
+  const { table, allQuotes } = await loadMatrix();
   const low = cheapest(allQuotes);
   const priced = allQuotes.filter((r) => r.quote !== null);
   const high = priced
@@ -86,7 +108,7 @@ export default async function PricingPage() {
       <main>
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
           <h1 className="font-sans text-4xl sm:text-5xl font-bold tracking-tight mb-4">
-            Pricing
+            Temp Number Prices
           </h1>
           <p className="text-muted text-base sm:text-lg max-w-2xl">
             You pay per verification code received, never a subscription.

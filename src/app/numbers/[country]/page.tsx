@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import HowItWorks from "@/components/landing/HowItWorks";
 import JsonLd from "@/components/seo/JsonLd";
 import Faq from "@/components/site/Faq";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -12,21 +13,22 @@ import {
   findCountry,
   flagEmoji,
   PRICING_SERVICE_SLUGS,
-  searchName,
   servicesBySlugs,
   TOP_COUNTRY_SLUGS,
 } from "@/lib/seo/catalog";
 import { SITE_NAME } from "@/lib/seo/config";
 import {
-  breadcrumbSchema,
-  faqSchema,
-  type FaqItem,
-  productSchema,
-} from "@/lib/seo/jsonld";
+  countryDescription,
+  countryFaq,
+  countryHeading,
+  countryIntro,
+  countrySteps,
+  countryTitle,
+} from "@/lib/seo/country-copy";
+import { breadcrumbSchema, faqSchema, productSchema } from "@/lib/seo/jsonld";
 import {
   averageSuccessRate,
   cheapest,
-  type CountryPrice,
   formatPrice,
   getCountryPrices,
 } from "@/lib/seo/pricing";
@@ -43,6 +45,27 @@ function load(slug: string): CountryEntry {
   return country;
 }
 
+/**
+ * The same 12 services as the /pricing matrix, on purpose. Pricing all 34
+ * catalog services here was tried (2026-12-03) and the build tripped
+ * SMSPool's Cloudflare rate limit (HTTP 429, error 1015) within one run,
+ * which turns every later lookup into "no price" for an hour. SMSPool has no
+ * bulk endpoint that also returns success rates, so widening this list needs
+ * a different price source first.
+ *
+ * Called by generateMetadata and the page; prices are memoised per pair.
+ */
+async function loadPrices(country: CountryEntry) {
+  const rows = await getCountryPrices(country, servicesBySlugs(PRICING_SERVICE_SLUGS));
+  return {
+    rows,
+    inStock: rows.filter((r) => r.quote),
+    unpriced: rows.filter((r) => !r.quote),
+    low: cheapest(rows),
+    successRate: averageSuccessRate(rows),
+  };
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -52,16 +75,9 @@ export async function generateMetadata({
   const country = findCountry(slug);
   if (!country) return {};
 
-  const services = servicesBySlugs(PRICING_SERVICE_SLUGS);
-  const rows = await getCountryPrices(country, services);
-  const low = cheapest(rows);
-  const available = rows.filter((r) => r.quote).length;
-
-  const short = searchName(country);
-  const title = `Temporary ${short} Phone Numbers | Receive SMS Online`;
-  const description = low
-    ? `Receive SMS online with a temporary ${short} phone number from ${formatPrice(low.price)} per code. Real ${country.name} SIM, ${available}+ services including WhatsApp, Telegram and Google. Automatic refund if no code arrives.`
-    : `Receive SMS online with a real SIM-based temporary ${short} phone number. Genuine ${country.name} mobile line, pay per code received, automatic refund if none arrives.`;
+  const { inStock, low } = await loadPrices(country);
+  const title = countryTitle(country);
+  const description = countryDescription(country, low, inStock);
 
   return {
     title,
@@ -76,63 +92,6 @@ export async function generateMetadata({
   };
 }
 
-/** Deterministic per-country intro so the 25 country pages don't read alike. */
-function introCopy(
-  country: CountryEntry,
-  lowPrice: string | null,
-  serviceCount: number,
-  successRate: number | null,
-): string {
-  const price = lowPrice ? `from ${lowPrice} per code` : "priced per code received";
-  const success = successRate
-    ? ` Recent delivery rate across these services averages ${successRate}%.`
-    : "";
-
-  const variants = [
-    `A temporary ${country.adjective} number gives you a local ${flagEmoji(country.iso)} ${country.iso} mobile line that receives SMS just like a physical phone. We currently price ${serviceCount} services on ${country.name} numbers, ${price}.${success}`,
-    `Some platforms only accept a local number, or behave differently depending on where the number is registered. These ${country.name} numbers come from real SIM cards in ${country.name}, cover ${serviceCount} services, and are ${price}.${success}`,
-    `Verifying an account that expects a ${country.adjective} number? Pick a service below, get a real ${country.name} SIM-based number in about three seconds, and read the code in your dashboard. ${serviceCount} services priced, ${price}.${success}`,
-    `${country.name} numbers on this page are real SIMs, not VoIP lines. That matters because most major platforms now reject VoIP. ${serviceCount} services are currently priced for ${country.name}, ${price}.${success}`,
-  ];
-
-  const index = country.slug
-    .split("")
-    .reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % variants.length;
-  return variants[index];
-}
-
-function buildFaq(
-  country: CountryEntry,
-  rows: CountryPrice[],
-  lowPrice: string | null,
-): FaqItem[] {
-  const available = rows.filter((r) => r.quote);
-  const names = available.slice(0, 5).map((r) => r.service.name).join(", ");
-
-  return [
-    {
-      question: `How much does a ${country.name} phone number cost?`,
-      answer: lowPrice
-        ? `${country.name} numbers start at ${lowPrice} per SMS received, and the exact price depends on which service you're verifying. You pay only when a code is delivered. If none arrives inside the 20-minute window, the charge is refunded to your wallet automatically.`
-        : `${country.name} numbers are priced per SMS received and vary by service. The price is always shown before you confirm, and you're only charged when a code arrives.`,
-    },
-    {
-      question: `Which services work with a ${country.name} number?`,
-      answer: available.length
-        ? `${available.length} of the services we price are currently in stock for ${country.name}, including ${names}. Stock moves throughout the day, so the table on this page is the live view.`
-        : `Service availability for ${country.name} changes as stock moves. The table on this page shows what is currently in stock.`,
-    },
-    {
-      question: `Is this a real ${country.adjective} SIM or a VoIP number?`,
-      answer: `A real SIM. The numbers are issued from physical SIM cards on ${country.adjective} mobile networks, which is why they pass the VoIP checks that platforms like Telegram, Tinder and Google apply. VoIP numbers are routinely rejected by those services.`,
-    },
-    {
-      question: `Can I keep a ${country.name} number long term?`,
-      answer: `The pay-per-SMS numbers on this page are single-use and stay active for 20 minutes. If you need the same ${country.adjective} number for days or weeks (for an account you'll log into repeatedly), we also offer long-term rentals, available from your dashboard once you sign in.`,
-    },
-  ];
-}
-
 export default async function CountryPage({
   params,
 }: {
@@ -141,13 +100,15 @@ export default async function CountryPage({
   const { country: slug } = await params;
   const country = load(slug);
 
-  const services = servicesBySlugs(PRICING_SERVICE_SLUGS);
-  const rows = await getCountryPrices(country, services);
-  const low = cheapest(rows);
+  const { inStock, unpriced, low, successRate } = await loadPrices(country);
   const lowPrice = low ? formatPrice(low.price) : null;
-  const available = rows.filter((r) => r.quote);
-  const successRate = averageSuccessRate(rows);
-  const faq = buildFaq(country, rows, lowPrice);
+  const faq = countryFaq(country, inStock, lowPrice);
+  const facts = [
+    `${inStock.length} services in stock`,
+    `Country code ${country.dial}`,
+    "Code usually in seconds",
+    "Refund if no code in 20 min",
+  ];
 
   const otherCountries = COUNTRIES.filter((c) => c.slug !== country.slug).slice(0, 10);
 
@@ -159,7 +120,7 @@ export default async function CountryPage({
         data={[
           breadcrumbSchema([
             { name: "Home", path: "/" },
-            { name: "Numbers", path: "/pricing" },
+            { name: "Numbers", path: "/numbers" },
             { name: country.name, path: `/numbers/${country.slug}` },
           ]),
           faqSchema(faq),
@@ -170,7 +131,7 @@ export default async function CountryPage({
                   description: `A real SIM-based temporary ${country.adjective} mobile number for receiving SMS verification codes.`,
                   path: `/numbers/${country.slug}`,
                   lowPrice: low.price,
-                  offerCount: available.length,
+                  offerCount: inStock.length,
                 }),
               ]
             : []),
@@ -182,17 +143,17 @@ export default async function CountryPage({
           <nav aria-label="Breadcrumb" className="mb-6 font-mono text-xs text-muted">
             <Link href="/" className="hover:text-accent">Home</Link>
             <span className="mx-2">/</span>
-            <Link href="/pricing" className="hover:text-accent">Numbers</Link>
+            <Link href="/numbers" className="hover:text-accent">Numbers</Link>
             <span className="mx-2">/</span>
             <span className="text-foreground">{country.name}</span>
           </nav>
 
-          <h1 className="font-sans text-4xl sm:text-5xl font-bold tracking-tight mb-5 leading-[1.1]">
-            Temporary {searchName(country)} Phone Numbers for SMS Verification
+          <h1 className="font-sans text-3xl sm:text-5xl font-bold tracking-tight mb-5 leading-[1.1]">
+            {countryHeading(country)}
           </h1>
 
           <p className="text-muted text-base sm:text-lg leading-relaxed max-w-2xl">
-            {introCopy(country, lowPrice, available.length, successRate)}
+            {countryIntro(country, lowPrice, inStock.length, successRate)}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -208,6 +169,14 @@ export default async function CountryPage({
               </span>
             )}
           </div>
+
+          <ul className="mt-6 flex flex-wrap gap-2 font-mono text-xs text-muted">
+            {facts.map((fact) => (
+              <li key={fact} className="px-3 py-1.5 rounded-md border border-line bg-surface">
+                {fact}
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
@@ -219,7 +188,7 @@ export default async function CountryPage({
           </p>
 
           <PriceTableHeader first="Service" />
-          {rows.map(({ service, quote }) => (
+          {inStock.map(({ service, quote }) => (
             <PriceRow
               key={service.slug}
               label={service.name}
@@ -227,7 +196,32 @@ export default async function CountryPage({
               quote={quote}
             />
           ))}
+
+          {unpriced.length > 0 && (
+            // A null quote is either "no stock" or "the lookup failed", and
+            // the page cannot tell which, so the copy claims neither.
+            <p className="mt-5 text-sm text-muted leading-relaxed">
+              No live {country.name} price right now for{" "}
+              {unpriced.map(({ service }, i) => (
+                <span key={service.slug}>
+                  {i > 0 && ", "}
+                  <Link href={`/receive-sms/${service.slug}`} className="hover:text-accent">
+                    {service.name}
+                  </Link>
+                </span>
+              ))}
+              . Stock changes through the day: your dashboard always shows
+              what can be ordered, and each service page lists the countries
+              that have it.
+            </p>
+          )}
         </section>
+
+        <HowItWorks
+          heading={`How to get a ${country.adjective} temp number`}
+          steps={countrySteps(country)}
+          className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-6"
+        />
 
         <Faq items={faq} heading={`${country.name} number FAQ`} headingId="country-faq" />
 
