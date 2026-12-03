@@ -148,7 +148,11 @@ export interface EsimDestination {
   code: string;
   name: string;
   kind: "country" | "region" | "global";
-  /** Cheapest wholesale price in the destination (dollars), when given. */
+  /**
+   * Cheapest price in the destination as the customer pays it (dollars,
+   * marked up), or 0 when SimJuno gives none. Never the wholesale price: the
+   * picker shows it as "from $x", so it has to match the plan list (§12).
+   */
   from_price: number;
 }
 
@@ -163,7 +167,8 @@ function shapeDestination(row: RawDestination, kind: EsimDestination["kind"]): E
     code: str(row.slug).trim(),
     name: str(row.name).trim(),
     kind,
-    from_price: toDollars(row.from),
+    // Same markup as the plan prices and the charge in order-esim.
+    from_price: applyEsimMarkup(toDollars(row.from)),
   };
 }
 

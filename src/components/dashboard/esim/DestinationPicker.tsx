@@ -135,12 +135,14 @@ export default function DestinationPicker({
                   style={{ color: "var(--foreground)" }}
                 >
                   <span className="min-w-0 truncate">{c.name}</span>
-                  <span
-                    className="font-mono text-[11px] shrink-0"
-                    style={{ color: "var(--muted)" }}
-                  >
-                    from ${c.from_price.toFixed(2)}
-                  </span>
+                  {c.from_price > 0 && (
+                    <span
+                      className="font-mono text-[11px] shrink-0"
+                      style={{ color: "var(--muted)" }}
+                    >
+                      from ${c.from_price.toFixed(2)}
+                    </span>
+                  )}
                 </button>
               ))}
               {filtered.length === 0 && (
@@ -179,12 +181,14 @@ export default function DestinationPicker({
                   >
                     {d.name}
                   </span>
-                  <span
-                    className="font-mono text-[12px] font-bold shrink-0"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    ${d.from_price.toFixed(2)}
-                  </span>
+                  {d.from_price > 0 && (
+                    <span
+                      className="font-mono text-[12px] font-bold shrink-0"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      from ${d.from_price.toFixed(2)}
+                    </span>
+                  )}
                 </div>
               </button>
             );
