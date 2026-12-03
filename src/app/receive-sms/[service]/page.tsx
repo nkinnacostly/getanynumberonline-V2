@@ -12,7 +12,6 @@ import {
   flagEmoji,
   PRICING_COUNTRY_SLUGS,
   SERVICES,
-  TOP_SERVICE_SLUGS,
   type ServiceEntry,
 } from "@/lib/seo/catalog";
 import { SITE_NAME } from "@/lib/seo/config";
@@ -33,13 +32,20 @@ import {
 export const revalidate = 3600;
 
 /**
- * Top services are prerendered at build; the rest of the curated list renders
- * on first request and is then cached by ISR. `dynamicParams` stays on for
- * that, and the page 404s anything outside the curated list so we never
- * generate thin pages for the other ~1,340 SMSPool services.
+ * No paths at build time: every page here renders on its first request and is
+ * then cached by ISR (`revalidate` above). Returning [] is the documented way
+ * to do that without Cache Components (generate-static-params.md).
+ *
+ * The reason is SMSPool. Prerendering meant a burst of price lookups from
+ * Vercel's build machine, and on 2026-12-03 that burst drew Cloudflare 429s:
+ * the deploy shipped /numbers/germany saying "0 services in stock" while the
+ * same lookups made at runtime came back fine. A page that renders on demand
+ * makes its lookups spread out, from runtime IPs, one page at a time.
+ *
+ * `dynamicParams` stays on, and `load` 404s anything outside the curated list.
  */
-export function generateStaticParams() {
-  return TOP_SERVICE_SLUGS.map((service) => ({ service }));
+export function generateStaticParams(): { service: string }[] {
+  return [];
 }
 
 function load(slug: string): ServiceEntry {

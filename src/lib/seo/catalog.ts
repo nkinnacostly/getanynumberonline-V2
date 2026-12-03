@@ -121,8 +121,9 @@ export const COUNTRIES: CountryEntry[] = [
 ];
 
 /**
- * Pre-rendered at build time. The rest are generated on first request and
- * then cached by ISR, which keeps the build fast without losing coverage.
+ * The most searched services and countries: linked from the footer, and the
+ * columns of the pricing matrix. (They used to be prerendered at build too;
+ * see generateStaticParams in the two route pages for why that stopped.)
  */
 export const TOP_SERVICE_SLUGS = [
   "whatsapp", "telegram", "google", "instagram", "tiktok",

@@ -35,27 +35,60 @@ interface CacheEntry {
   value: PriceQuote | null;
 }
 
-// Module-level, so the whole build shares one cache across every page render
+// Module-level, so every page render in this process shares one cache
 // (React's `cache()` only dedupes within a single request).
 const priceCache = new Map<string, CacheEntry>();
+
+// Lookups already on the wire, so generateMetadata and the page body asking
+// for the same pair at the same moment make one request, not two.
+const pending = new Map<string, Promise<PriceQuote | null>>();
+
+/**
+ * At most this many SMSPool requests in flight per process, across every
+ * caller. The per-call `mapLimit(…, 6)` alone let /pricing fire 12 services x 6
+ * = 72 requests at once, and bursts like that are what SMSPool's Cloudflare
+ * answers with 429 (error 1015).
+ */
+const MAX_IN_FLIGHT = 4;
+let inFlight = 0;
+const waiting: (() => void)[] = [];
+
+async function withSlot<T>(task: () => Promise<T>): Promise<T> {
+  if (inFlight < MAX_IN_FLIGHT) inFlight++;
+  else await new Promise<void>((resolve) => waiting.push(resolve));
+  try {
+    return await task();
+  } finally {
+    // Hand the slot straight to the next waiter rather than freeing it, so a
+    // new caller can't take it in between and push us over the cap.
+    const next = waiting.shift();
+    if (next) next();
+    else inFlight--;
+  }
+}
 
 async function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** SMSPool said "slow down". Retrying straight away only extends the block. */
+class RateLimited extends Error {}
+
 /**
  * One price lookup, with retries.
  *
- * SMSPool's TLS layer intermittently drops connections mid-handshake, so a
- * single failure is not evidence the pair is unpriced. Returns null only after
- * the retries are exhausted; callers render "unavailable" rather than failing
- * the build — a missing price must never take a page down.
+ * Resolves to a quote, or to null when SMSPool answered and has no price for
+ * the pair. THROWS when no answer was had: SMSPool's TLS layer intermittently
+ * drops connections mid-handshake (retried), and its Cloudflare front returns
+ * 429 under bursts (not retried). getPrice keeps the two apart so that only
+ * a real answer is cached.
  */
 async function fetchPrice(
   serviceId: number,
   countryId: number,
   attempts = 3,
 ): Promise<PriceQuote | null> {
+  let lastError: unknown = null;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     try {
       const body = new URLSearchParams({
@@ -73,6 +106,7 @@ async function fetchPrice(
         // Freshness comes from the page's `revalidate` window plus the
         // module-level memo above.
       });
+      if (res.status === 429) throw new RateLimited("HTTP 429");
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       const json = (await res.json()) as {
@@ -90,13 +124,23 @@ async function fetchPrice(
           ? json.success_rate
           : null,
       };
-    } catch {
+    } catch (err) {
+      lastError = err;
+      if (err instanceof RateLimited) break;
       if (attempt < attempts) await sleep(400 * 2 ** (attempt - 1));
     }
   }
-  return null;
+  throw lastError ?? new Error("price lookup failed");
 }
 
+/**
+ * A pair's price, or null for "no price to show". Never throws: a missing
+ * price must never take a page down, so callers render "no live price".
+ *
+ * Failed lookups are deliberately NOT cached. Caching them pinned a page to
+ * "0 services in stock" for the whole TTL after one bad minute; uncached, the
+ * next render simply asks again.
+ */
 export async function getPrice(
   serviceId: number,
   countryId: number,
@@ -105,9 +149,25 @@ export async function getPrice(
   const hit = priceCache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
 
-  const value = await fetchPrice(serviceId, countryId);
-  priceCache.set(key, { at: Date.now(), value });
-  return value;
+  const inFlightLookup = pending.get(key);
+  if (inFlightLookup) return inFlightLookup;
+
+  const lookup = withSlot(() => fetchPrice(serviceId, countryId))
+    .then((value) => {
+      priceCache.set(key, { at: Date.now(), value });
+      return value;
+    })
+    .catch((err: unknown) => {
+      console.error(
+        `seo/pricing: no price for service ${serviceId} in country ${countryId}:`,
+        err instanceof Error ? err.message : err,
+      );
+      return null;
+    })
+    .finally(() => pending.delete(key));
+
+  pending.set(key, lookup);
+  return lookup;
 }
 
 /** Run `task` over `items` with at most `limit` in flight. */
