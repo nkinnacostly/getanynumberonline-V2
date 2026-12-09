@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteNav from "@/components/site/SiteNav";
@@ -24,6 +25,33 @@ import {
 export const revalidate = 3600;
 
 /**
+ * Why /pricing lives in an optional catch-all: so it can render on its first
+ * request instead of at build, the way /numbers/[country] and
+ * /receive-sms/[service] do. A plain page.tsx with `revalidate` is always
+ * prerendered by `next build`, and returning [] from generateStaticParams
+ * (the documented "all paths at runtime" option) needs a dynamic segment.
+ *
+ * At build, the 96 lookups this page makes came from Vercel's build machine,
+ * and SMSPool's Cloudflare answered about a third of them with 429. Every
+ * deploy since at least 2026-12-03 shipped a matrix with ~36 "n/a" cells,
+ * and ISR kept it for the first hour. At runtime the same lookups come from
+ * function IPs and mostly hit Next's data cache (pricing.ts), shared with
+ * the country and service pages.
+ *
+ * Not `dynamic = "force-dynamic"`: that forces every fetch to no-store, so
+ * each visit would ask SMSPool for all 96 prices again.
+ */
+export function generateStaticParams(): { slug?: string[] }[] {
+  return [];
+}
+
+/** Only /pricing itself: /pricing/anything is a 404, not a second copy. */
+async function onlyTheRoot(params: Promise<{ slug?: string[] }>): Promise<boolean> {
+  const { slug } = await params;
+  return !slug || slug.length === 0;
+}
+
+/**
  * One row per service, priced across every column country. Called by both
  * generateMetadata and the page; prices are memoised per pair, so the second
  * call costs nothing.
@@ -46,7 +74,12 @@ async function loadMatrix() {
  * "cheapest temp number provider" under a title that said only "Pricing". The
  * title now uses the searched words and the live lowest price.
  */
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug?: string[] }>;
+}): Promise<Metadata> {
+  if (!(await onlyTheRoot(params))) return {};
   const { allQuotes } = await loadMatrix();
   const low = cheapest(allQuotes);
   const from = low ? formatPrice(low.price) : null;
@@ -71,7 +104,12 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function PricingPage() {
+export default async function PricingPage({
+  params,
+}: {
+  params: Promise<{ slug?: string[] }>;
+}) {
+  if (!(await onlyTheRoot(params))) notFound();
   const { table, allQuotes } = await loadMatrix();
   const low = cheapest(allQuotes);
   const priced = allQuotes.filter((r) => r.quote !== null);
