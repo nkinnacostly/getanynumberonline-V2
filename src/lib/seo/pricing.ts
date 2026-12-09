@@ -1,8 +1,10 @@
 /**
  * Server-side price fetching for the public, crawlable pages.
  *
- * SMSPool has no bulk pricing endpoint — `request/price` is one call per
- * (service, country) pair. A 10x8 matrix is 80 calls, and the same pairs are
+ * SMSPool has no bulk endpoint whose price matches what order-number
+ * charges (availability.ts explains the one that comes close), so
+ * `request/price` is one call per (service, country) pair. A 10x8 matrix is
+ * 80 calls, and the same pairs are
  * needed again by every service and country page, so this module memoises
  * aggressively and bounds concurrency.
  *
@@ -17,11 +19,14 @@
 
 import { applyMarkup } from "@/lib/pricing";
 import type { CountryEntry, ServiceEntry } from "@/lib/seo/catalog";
-
-const SMSPOOL = "https://api.smspool.net";
-
-/** How long a memoised price stays fresh, matched to the pages' ISR window. */
-const TTL_MS = 60 * 60 * 1000;
+import {
+  checkRateLimit,
+  createLookupCache,
+  LOOKUP_TTL_MS,
+  mapLimit,
+  SMSPOOL,
+  withRetries,
+} from "@/lib/seo/smspool-http";
 
 export interface PriceQuote {
   /** Marked-up price in USD — what the customer actually pays. */
@@ -30,164 +35,71 @@ export interface PriceQuote {
   successRate: number | null;
 }
 
-interface CacheEntry {
-  at: number;
-  value: PriceQuote | null;
-}
-
-// Module-level, so every page render in this process shares one cache
-// (React's `cache()` only dedupes within a single request).
-const priceCache = new Map<string, CacheEntry>();
-
-// Lookups already on the wire, so generateMetadata and the page body asking
-// for the same pair at the same moment make one request, not two.
-const pending = new Map<string, Promise<PriceQuote | null>>();
-
 /**
- * At most this many SMSPool requests in flight per process, across every
- * caller. The per-call `mapLimit(…, 6)` alone let /pricing fire 12 services x 6
- * = 72 requests at once, and bursts like that are what SMSPool's Cloudflare
- * answers with 429 (error 1015).
- */
-const MAX_IN_FLIGHT = 4;
-let inFlight = 0;
-const waiting: (() => void)[] = [];
-
-async function withSlot<T>(task: () => Promise<T>): Promise<T> {
-  if (inFlight < MAX_IN_FLIGHT) inFlight++;
-  else await new Promise<void>((resolve) => waiting.push(resolve));
-  try {
-    return await task();
-  } finally {
-    // Hand the slot straight to the next waiter rather than freeing it, so a
-    // new caller can't take it in between and push us over the cap.
-    const next = waiting.shift();
-    if (next) next();
-    else inFlight--;
-  }
-}
-
-async function sleep(ms: number) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
-/** SMSPool said "slow down". Retrying straight away only extends the block. */
-class RateLimited extends Error {}
-
-/**
- * One price lookup, with retries.
+ * One price lookup, with retries (smspool-http.ts).
  *
  * Resolves to a quote, or to null when SMSPool answered and has no price for
  * the pair. THROWS when no answer was had: SMSPool's TLS layer intermittently
  * drops connections mid-handshake (retried), and its Cloudflare front returns
- * 429 under bursts (not retried). getPrice keeps the two apart so that only
+ * 429 under bursts (not retried). The memo keeps the two apart so that only
  * a real answer is cached.
  */
 async function fetchPrice(
   serviceId: number,
   countryId: number,
-  attempts = 3,
 ): Promise<PriceQuote | null> {
-  let lastError: unknown = null;
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    try {
-      const body = new URLSearchParams({
-        country: String(countryId),
-        service: String(serviceId),
-      });
-      const res = await fetch(`${SMSPOOL}/request/price`, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
-        signal: AbortSignal.timeout(15_000),
-        // Deliberately NOT `cache: "no-store"` — that marks the calling route
-        // dynamic, which would render every pricing page per-request and put
-        // an uncached SMSPool call in the critical path of real traffic.
-        // Freshness comes from the page's `revalidate` window plus the
-        // module-level memo above.
-      });
-      if (res.status === 429) throw new RateLimited("HTTP 429");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return withRetries(async () => {
+    const body = new URLSearchParams({
+      country: String(countryId),
+      service: String(serviceId),
+    });
+    const res = await fetch(`${SMSPOOL}/request/price`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      signal: AbortSignal.timeout(15_000),
+      // Next's data cache keys a POST on its body too, so each pair is
+      // asked for once an hour across every page, instance and deploy,
+      // rather than once per page render. (Never `cache: "no-store"`: that
+      // marks the route dynamic and puts SMSPool in every request's path.)
+      cache: "force-cache",
+      next: { revalidate: LOOKUP_TTL_MS / 1000 },
+    });
+    checkRateLimit(res);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      const json = (await res.json()) as {
-        price?: string | number;
-        success_rate?: number;
-      };
-      const raw = typeof json.price === "number"
-        ? json.price
-        : parseFloat(String(json.price ?? ""));
-      if (!isFinite(raw) || raw <= 0) return null;
+    const json = (await res.json()) as {
+      price?: string | number;
+      success_rate?: number;
+    };
+    const raw = typeof json.price === "number"
+      ? json.price
+      : parseFloat(String(json.price ?? ""));
+    if (!isFinite(raw) || raw <= 0) return null;
 
-      return {
-        price: applyMarkup(raw),
-        successRate: typeof json.success_rate === "number"
-          ? json.success_rate
-          : null,
-      };
-    } catch (err) {
-      lastError = err;
-      if (err instanceof RateLimited) break;
-      if (attempt < attempts) await sleep(400 * 2 ** (attempt - 1));
-    }
-  }
-  throw lastError ?? new Error("price lookup failed");
+    return {
+      price: applyMarkup(raw),
+      successRate: typeof json.success_rate === "number"
+        ? json.success_rate
+        : null,
+    };
+  });
 }
+
+const priceLookup = createLookupCache<PriceQuote | null>("price", (key) => {
+  const [service, country] = key.split(":");
+  return `seo/pricing: no price for service ${service} in country ${country}`;
+});
 
 /**
  * A pair's price, or null for "no price to show". Never throws: a missing
  * price must never take a page down, so callers render "no live price".
- *
- * Failed lookups are deliberately NOT cached. Caching them pinned a page to
- * "0 services in stock" for the whole TTL after one bad minute; uncached, the
- * next render simply asks again.
  */
 export async function getPrice(
   serviceId: number,
   countryId: number,
 ): Promise<PriceQuote | null> {
-  const key = `${serviceId}:${countryId}`;
-  const hit = priceCache.get(key);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-
-  const inFlightLookup = pending.get(key);
-  if (inFlightLookup) return inFlightLookup;
-
-  const lookup = withSlot(() => fetchPrice(serviceId, countryId))
-    .then((value) => {
-      priceCache.set(key, { at: Date.now(), value });
-      return value;
-    })
-    .catch((err: unknown) => {
-      console.error(
-        `seo/pricing: no price for service ${serviceId} in country ${countryId}:`,
-        err instanceof Error ? err.message : err,
-      );
-      return null;
-    })
-    .finally(() => pending.delete(key));
-
-  pending.set(key, lookup);
-  return lookup;
-}
-
-/** Run `task` over `items` with at most `limit` in flight. */
-async function mapLimit<T, R>(
-  items: T[],
-  limit: number,
-  task: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let cursor = 0;
-
-  const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
-      const index = cursor++;
-      results[index] = await task(items[index]);
-    }
-  });
-
-  await Promise.all(workers);
-  return results;
+  return priceLookup(`${serviceId}:${countryId}`, () => fetchPrice(serviceId, countryId));
 }
 
 export interface ServicePrice {

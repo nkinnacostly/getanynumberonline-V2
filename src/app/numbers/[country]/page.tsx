@@ -3,19 +3,23 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import HowItWorks from "@/components/landing/HowItWorks";
 import JsonLd from "@/components/seo/JsonLd";
+import LeafHero from "@/components/seo/LeafHero";
+import LinkChips from "@/components/seo/LinkChips";
+import NumberFormatSection from "@/components/seo/NumberFormatSection";
+import PriceTable from "@/components/seo/PriceTable";
 import Faq from "@/components/site/Faq";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteNav from "@/components/site/SiteNav";
-import PriceRow, { PriceTableHeader } from "@/components/site/PriceRow";
 import {
-  COUNTRIES,
   type CountryEntry,
   findCountry,
   flagEmoji,
+  INDEXED_COUNTRIES,
   PRICING_SERVICE_SLUGS,
-  servicesBySlugs,
+  SERVICES,
 } from "@/lib/seo/catalog";
-import { SITE_NAME } from "@/lib/seo/config";
+import { NOINDEX_META, SITE_NAME } from "@/lib/seo/config";
+import { withArticle } from "@/lib/seo/text";
 import {
   countryDescription,
   countryFaq,
@@ -25,12 +29,7 @@ import {
   countryTitle,
 } from "@/lib/seo/country-copy";
 import { breadcrumbSchema, faqSchema, productSchema } from "@/lib/seo/jsonld";
-import {
-  averageSuccessRate,
-  cheapest,
-  formatPrice,
-  getCountryPrices,
-} from "@/lib/seo/pricing";
+import { loadCountryPage } from "@/lib/seo/page-data";
 
 export const revalidate = 3600;
 
@@ -57,26 +56,7 @@ function load(slug: string): CountryEntry {
   return country;
 }
 
-/**
- * The same 12 services as the /pricing matrix, on purpose. Pricing all 34
- * catalog services here was tried (2026-12-03) and the build tripped
- * SMSPool's Cloudflare rate limit (HTTP 429, error 1015) within one run,
- * which turns every later lookup into "no price" for an hour. SMSPool has no
- * bulk endpoint that also returns success rates, so widening this list needs
- * a different price source first.
- *
- * Called by generateMetadata and the page; prices are memoised per pair.
- */
-async function loadPrices(country: CountryEntry) {
-  const rows = await getCountryPrices(country, servicesBySlugs(PRICING_SERVICE_SLUGS));
-  return {
-    rows,
-    inStock: rows.filter((r) => r.quote),
-    unpriced: rows.filter((r) => !r.quote),
-    low: cheapest(rows),
-    successRate: averageSuccessRate(rows),
-  };
-}
+const PRICED_SLUGS = new Set(PRICING_SERVICE_SLUGS);
 
 export async function generateMetadata({
   params,
@@ -87,9 +67,9 @@ export async function generateMetadata({
   const country = findCountry(slug);
   if (!country) return {};
 
-  const { inStock, low } = await loadPrices(country);
+  const { insight, noindex } = await loadCountryPage(country);
   const title = countryTitle(country);
-  const description = countryDescription(country, low, inStock);
+  const description = countryDescription(country, insight);
 
   return {
     title,
@@ -101,6 +81,7 @@ export async function generateMetadata({
       url: `/numbers/${country.slug}`,
       type: "article",
     },
+    ...(noindex ? { robots: NOINDEX_META } : {}),
   };
 }
 
@@ -111,18 +92,54 @@ export default async function CountryPage({
 }) {
   const { country: slug } = await params;
   const country = load(slug);
+  const { retired, priced, availability, low, insight } = await loadCountryPage(country);
 
-  const { inStock, unpriced, low, successRate } = await loadPrices(country);
-  const lowPrice = low ? formatPrice(low.price) : null;
-  const faq = countryFaq(country, inStock, lowPrice);
+  const trail = [
+    { name: "Home", path: "/" },
+    { name: "Numbers", path: "/numbers" },
+    { name: country.name, path: `/numbers/${country.slug}` },
+  ];
+  const otherLinks = (
+    <LinkChips
+      heading={retired ? "Countries in stock" : "Numbers in other countries"}
+      allHref="/numbers"
+      allLabel={`All ${INDEXED_COUNTRIES.length} countries`}
+      items={INDEXED_COUNTRIES.filter((c) => c.slug !== country.slug)
+        .slice(0, 10)
+        .map((c) => ({ href: `/numbers/${c.slug}`, label: `${flagEmoji(c.iso)} ${c.name}` }))}
+    />
+  );
+
+  if (retired) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <SiteNav />
+        <main>
+          <LeafHero
+            trail={trail}
+            heading={countryHeading(country)}
+            intro={`We can't offer real ${country.adjective} SIM numbers right now: our supplier no longer stocks them, and we don't sell virtual numbers in their place. Numbers in the countries below work the same way, from real SIMs, with the same automatic refund if no code arrives.`}
+            ctaLabel="See countries in stock"
+            ctaHref="/numbers"
+            lowPrice={null}
+            facts={[]}
+          />
+          {otherLinks}
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+
+  const stockBySlug = new Map(availability.inStock.map((s) => [s.service.slug, s]));
+  const unpriced = priced.filter((r) => !r.quote);
+  const faq = countryFaq(country, insight);
   const facts = [
-    `${inStock.length} services in stock`,
+    insight.inStockCount !== null ? `${insight.inStockCount} of ${SERVICES.length} services in stock` : null,
     `Country code ${country.dial}`,
     "Code usually in seconds",
     "Refund if no code in 20 min",
-  ];
-
-  const otherCountries = COUNTRIES.filter((c) => c.slug !== country.slug).slice(0, 10);
+  ].filter((fact): fact is string => fact !== null);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -130,11 +147,7 @@ export default async function CountryPage({
 
       <JsonLd
         data={[
-          breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Numbers", path: "/numbers" },
-            { name: country.name, path: `/numbers/${country.slug}` },
-          ]),
+          breadcrumbSchema(trail),
           faqSchema(faq),
           ...(low
             ? [
@@ -143,7 +156,7 @@ export default async function CountryPage({
                   description: `A real SIM-based temporary ${country.adjective} mobile number for receiving SMS verification codes.`,
                   path: `/numbers/${country.slug}`,
                   lowPrice: low.price,
-                  offerCount: inStock.length,
+                  offerCount: priced.length - unpriced.length,
                 }),
               ]
             : []),
@@ -151,64 +164,29 @@ export default async function CountryPage({
       />
 
       <main>
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
-          <nav aria-label="Breadcrumb" className="mb-6 font-mono text-xs text-muted">
-            <Link href="/" className="hover:text-accent">Home</Link>
-            <span className="mx-2">/</span>
-            <Link href="/numbers" className="hover:text-accent">Numbers</Link>
-            <span className="mx-2">/</span>
-            <span className="text-foreground">{country.name}</span>
-          </nav>
+        <LeafHero
+          trail={trail}
+          heading={countryHeading(country)}
+          intro={countryIntro(country, insight)}
+          ctaLabel={`Get ${withArticle(country.name)} number`}
+          lowPrice={insight.cheapest?.price ?? null}
+          facts={facts}
+        />
 
-          <h1 className="font-sans text-3xl sm:text-5xl font-bold tracking-tight mb-5 leading-[1.1]">
-            {countryHeading(country)}
-          </h1>
-
-          <p className="text-muted text-base sm:text-lg leading-relaxed max-w-2xl">
-            {countryIntro(country, lowPrice, inStock.length, successRate)}
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link
-              href="/auth"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-accent text-accent-ink font-semibold rounded-md hover:bg-accent/90 transition-colors text-sm"
-            >
-              Get a {country.name} number&nbsp;&rarr;
-            </Link>
-            {lowPrice && (
-              <span className="font-mono text-sm text-muted">
-                from <span className="text-accent">{lowPrice}</span> per SMS
-              </span>
-            )}
-          </div>
-
-          <ul className="mt-6 flex flex-wrap gap-2 font-mono text-xs text-muted">
-            {facts.map((fact) => (
-              <li key={fact} className="px-3 py-1.5 rounded-md border border-line bg-surface">
-                {fact}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
-          <h2 className="font-sans text-2xl font-bold mb-1">
-            Services available on {country.name} numbers
-          </h2>
-          <p className="text-sm text-muted mb-6">
-            Live rates, refreshed hourly.
-          </p>
-
-          <PriceTableHeader first="Service" />
-          {inStock.map(({ service, quote }) => (
-            <PriceRow
-              key={service.slug}
-              label={service.name}
-              href={`/receive-sms/${service.slug}`}
-              quote={quote}
-            />
-          ))}
-
+        <PriceTable
+          heading={`Services available on ${country.name} numbers`}
+          blurb="Live rates and stock, refreshed hourly."
+          first="Service"
+          rows={priced
+            .filter((r) => r.quote)
+            .map(({ service, quote }) => ({
+              key: service.slug,
+              label: service.name,
+              href: `/receive-sms/${service.slug}`,
+              quote,
+              stock: stockBySlug.get(service.slug)?.stock,
+            }))}
+        >
           {unpriced.length > 0 && (
             // A null quote is either "no stock" or "the lookup failed", and
             // the page cannot tell which, so the copy claims neither.
@@ -222,40 +200,39 @@ export default async function CountryPage({
                   </Link>
                 </span>
               ))}
-              . Stock changes through the day: your dashboard always shows
-              what can be ordered, and each service page lists the countries
-              that have it.
+              . Stock changes through the day: your dashboard always shows what can be ordered.
             </p>
           )}
-        </section>
+        </PriceTable>
+
+        <PriceTable
+          heading={`More services with ${country.name} stock`}
+          blurb="Live stock and delivery rates. Each is priced in your dashboard before you confirm."
+          first="Service"
+          missing="in app"
+          rows={availability.inStock
+            .filter((s) => !PRICED_SLUGS.has(s.service.slug))
+            .map((s) => ({
+              key: s.service.slug,
+              label: s.service.name,
+              href: `/receive-sms/${s.service.slug}`,
+              quote: null,
+              stock: s.stock,
+              successRate: s.successRate,
+            }))}
+        />
+
+        {insight.format && <NumberFormatSection country={country} format={insight.format} />}
 
         <HowItWorks
           heading={`How to get a ${country.adjective} temp number`}
-          steps={countrySteps(country)}
+          steps={countrySteps(country, insight.format)}
           className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-6"
         />
 
         <Faq items={faq} heading={`${country.name} number FAQ`} headingId="country-faq" />
 
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-          <div className="flex items-baseline justify-between gap-4 mb-4">
-            <h2 className="font-sans text-lg font-bold">Numbers in other countries</h2>
-            <Link href="/numbers" className="font-mono text-xs text-muted hover:text-accent whitespace-nowrap">
-              All {COUNTRIES.length} countries &rarr;
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {otherCountries.map((c) => (
-              <Link
-                key={c.slug}
-                href={`/numbers/${c.slug}`}
-                className="font-mono text-xs px-3 py-2 rounded-md border border-line bg-surface text-muted hover:text-accent hover:border-accent/40 transition-colors"
-              >
-                {flagEmoji(c.iso)} {c.name}
-              </Link>
-            ))}
-          </div>
-        </section>
+        {otherLinks}
       </main>
 
       <SiteFooter />

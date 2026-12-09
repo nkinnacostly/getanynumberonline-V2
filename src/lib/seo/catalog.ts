@@ -48,6 +48,12 @@ export interface CountryEntry {
   short?: string;
   /** International dialling code, shown so people enter the number correctly. */
   dial: string;
+  /**
+   * false keeps the page reachable but out of the index, the sitemap and
+   * every internal link list. For a country we can't honestly sell as a
+   * real SIM any more; say why on the entry.
+   */
+  indexed?: false;
 }
 
 /** Title/H1 form: the searched abbreviation if there is one, else the name. */
@@ -109,7 +115,12 @@ export const COUNTRIES: CountryEntry[] = [
   { slug: "south-africa", name: "South Africa", id: 153, iso: "ZA", adjective: "South African", dial: "+27" },
   { slug: "brazil", name: "Brazil", id: 68, iso: "BR", adjective: "Brazilian", dial: "+55" },
   { slug: "mexico", name: "Mexico", id: 53, iso: "MX", adjective: "Mexican", dial: "+52" },
-  { slug: "australia", name: "Australia", id: 159, iso: "AU", adjective: "Australian", dial: "+61" },
+  // SMSPool retired country 159 (checked 2026-12-09): it is gone from
+  // country/retrieve_all and from every service's stock list. The only
+  // Australian option left is "Australia (Virtual)" (ID 136), and a virtual
+  // number is exactly what this page promises not to sell. The URL stays up
+  // so old links land somewhere, but it no longer asks to be ranked.
+  { slug: "australia", name: "Australia", id: 159, iso: "AU", adjective: "Australian", dial: "+61", indexed: false },
   { slug: "romania", name: "Romania", id: 13, iso: "RO", adjective: "Romanian", dial: "+40" },
   { slug: "portugal", name: "Portugal", id: 8, iso: "PT", adjective: "Portuguese", dial: "+351" },
   { slug: "ireland", name: "Ireland", id: 32, iso: "IE", adjective: "Irish", dial: "+353" },
@@ -143,6 +154,9 @@ export const PRICING_SERVICE_SLUGS = [
   "twitter", "discord", "openai", "tinder", "facebook",
   "signal", "uber",
 ];
+
+/** Countries whose pages are indexed, listed in the sitemap and linked. */
+export const INDEXED_COUNTRIES = COUNTRIES.filter((c) => c.indexed !== false);
 
 export function findService(slug: string): ServiceEntry | undefined {
   return SERVICES.find((s) => s.slug === slug);

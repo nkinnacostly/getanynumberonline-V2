@@ -12,11 +12,21 @@ export default function PriceRow({
   sublabel,
   href,
   quote,
+  successRate = quote?.successRate ?? null,
+  missing = "n/a",
 }: {
   label: string;
+  /** Second column, hidden on phones: the stock count on the SEO pages. */
   sublabel?: string;
   href?: string;
   quote: PriceQuote | null;
+  /** Overrides the quote's rate, for rows priced elsewhere (stock feed). */
+  successRate?: number | null;
+  /**
+   * Shown where a price would be. "n/a" when a lookup came back empty; the
+   * stock lists say "in app" for services we deliberately don't price here.
+   */
+  missing?: string;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 py-3 border-b border-line font-mono text-sm">
@@ -35,7 +45,7 @@ export default function PriceRow({
       )}
 
       <span className="text-muted hidden md:block shrink-0 w-20 text-right">
-        {quote?.successRate ? `${quote.successRate}%` : ""}
+        {successRate ? `${successRate}%` : ""}
       </span>
 
       <span className="shrink-0 w-20 text-right">
@@ -43,7 +53,7 @@ export default function PriceRow({
           <span className="text-accent">{formatPrice(quote.price)}</span>
         ) : (
           // A failed lookup must read as "not right now", never as free.
-          <span className="text-muted">n/a</span>
+          <span className="text-muted">{missing}</span>
         )}
       </span>
     </div>

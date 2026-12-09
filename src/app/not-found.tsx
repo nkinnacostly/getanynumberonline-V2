@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteNav from "@/components/site/SiteNav";
-import { COUNTRIES, SERVICES } from "@/lib/seo/catalog";
+import { INDEXED_COUNTRIES, SERVICES } from "@/lib/seo/catalog";
 import { SITE_DESCRIPTION } from "@/lib/seo/config";
 
 /**
@@ -44,7 +44,7 @@ export default function NotFoundPage() {
             href="/numbers"
             className="inline-flex items-center gap-2 px-5 py-3 bg-accent text-accent-ink font-semibold rounded-md hover:bg-accent/90 transition-colors text-sm"
           >
-            Numbers in {COUNTRIES.length} countries&nbsp;&rarr;
+            Numbers in {INDEXED_COUNTRIES.length} countries&nbsp;&rarr;
           </Link>
           <Link
             href="/receive-sms"

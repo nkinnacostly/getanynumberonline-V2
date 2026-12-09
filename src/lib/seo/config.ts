@@ -52,3 +52,26 @@ export const ROBOTS_META = IS_PRODUCTION_DEPLOY
       },
     }
   : { index: false, follow: false, nocache: true };
+
+/**
+ * When each kind of page last changed in substance, for the sitemap's
+ * lastmod. Every URL used to say "now", i.e. the build time, which is
+ * a claim that all 68 pages changed on every deploy. Google uses lastmod
+ * only from sites where it proves accurate, so a constant "now" teaches it
+ * to ignore the field. Bump a date when that page's copy or layout
+ * changes, not when its prices move (they move every hour).
+ */
+export const CONTENT_UPDATED = {
+  home: "2026-12-03",
+  pricing: "2026-12-03",
+  hubs: "2026-12-09",
+  leaves: "2026-12-09",
+  compare: "2026-12-03",
+  legal: "2026-12-02",
+} as const;
+
+/**
+ * For a page that should stay reachable but not be ranked: links on it are
+ * still followed. On a preview deploy the layout's noindex already applies.
+ */
+export const NOINDEX_META = { index: false, follow: true } as const;

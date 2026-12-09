@@ -4,7 +4,7 @@ import DirectoryGrid from "@/components/seo/DirectoryGrid";
 import JsonLd from "@/components/seo/JsonLd";
 import SiteFooter from "@/components/site/SiteFooter";
 import SiteNav from "@/components/site/SiteNav";
-import { COUNTRIES, flagEmoji, searchName } from "@/lib/seo/catalog";
+import { flagEmoji, INDEXED_COUNTRIES, searchName } from "@/lib/seo/catalog";
 import { absoluteUrl, SITE_NAME } from "@/lib/seo/config";
 import { breadcrumbSchema } from "@/lib/seo/jsonld";
 
@@ -61,7 +61,7 @@ export default function NumbersHubPage() {
           </h1>
 
           <p className="text-muted text-base sm:text-lg leading-relaxed max-w-2xl">
-            Real SIM-based numbers in {COUNTRIES.length} countries, rented by the
+            Real SIM-based numbers in {INDEXED_COUNTRIES.length} countries, rented by the
             message or by the month. Every number receives SMS verification codes
             from the services that work in that country. Pick one to see live
             prices and success rates.
@@ -70,10 +70,10 @@ export default function NumbersHubPage() {
 
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
           <h2 className="font-sans text-lg font-bold mb-4">
-            All {COUNTRIES.length} countries
+            All {INDEXED_COUNTRIES.length} countries
           </h2>
           <DirectoryGrid
-            items={COUNTRIES.map((c) => ({
+            items={INDEXED_COUNTRIES.map((c) => ({
               href: `/numbers/${c.slug}`,
               label: `${flagEmoji(c.iso)} ${searchName(c)} numbers`,
               sub: `Receive SMS on a ${c.adjective} number`,
