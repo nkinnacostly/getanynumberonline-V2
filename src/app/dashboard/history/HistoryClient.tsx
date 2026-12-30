@@ -8,6 +8,7 @@ import LocalTime, { SHORT_DATETIME } from "@/components/site/LocalTime";
 import { createClient } from "@/lib/supabase/client";
 import Pager from "@/components/dashboard/Pager";
 import { formatBytes } from "@/lib/esim-api";
+import { formatPhone } from "@/lib/phone";
 
 export type HistoryTab = "orders" | "rentals" | "esims";
 
@@ -257,7 +258,7 @@ export default function HistoryClient({
                         style={{ color: "var(--muted)" }}
                       >
                         <LocalTime iso={o.created_at} options={SHORT_DATETIME} /> · {o.country_name || "Unknown country"}
-                        {o.phone_number ? ` · ${o.phone_number}` : ""}
+                        {o.phone_number ? ` · ${formatPhone(o.phone_number, o.country_name)}` : ""}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
@@ -327,7 +328,7 @@ export default function HistoryClient({
                       style={{ color: "var(--muted)" }}
                     >
                       <LocalTime iso={r.created_at} options={SHORT_DATETIME} /> · {r.country_name}
-                      {r.phone_number ? ` · ${r.phone_number}` : ""} · {r.days}d
+                      {r.phone_number ? ` · ${formatPhone(r.phone_number, r.country_name)}` : ""} · {r.days}d
                     </div>
                   </div>
                   <div className="font-mono text-sm shrink-0" style={{ color: "var(--accent)" }}>

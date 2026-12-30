@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { callEdgeFunction } from "@/lib/api";
+import PhoneNumberField from "@/components/dashboard/PhoneNumberField";
 import { useToast } from "@/components/dashboard/Toast";
 import { useCopy } from "@/hooks/useCopy";
 import { useCountdown } from "@/hooks/useCountdown";
@@ -269,18 +270,7 @@ export default function ActiveOrder({
                 className="space-y-2 font-mono text-[13px] pt-3"
                 style={{ borderTop: "1px solid var(--line)" }}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-muted w-24 shrink-0">number</span>
-                  <button
-                    onClick={() => doCopy(order.number, "number")}
-                    className="flex items-center gap-2"
-                  >
-                    <span style={{ color: "var(--foreground)" }}>{order.number}</span>
-                    <span className="text-[11px]" style={{ color: "var(--accent)" }}>
-                      {isCopied("number") ? "copied" : "copy"}
-                    </span>
-                  </button>
-                </div>
+                <PhoneNumberField number={order.number} country={order.country} />
                 <Row label="service" value={order.service} />
               </div>
             </>
@@ -301,36 +291,12 @@ export default function ActiveOrder({
                 )}
               </div>
 
-              <p
-                className="text-[11px] uppercase font-mono mb-1.5"
-                style={{ color: "var(--muted)", letterSpacing: "0.1em" }}
-              >
-                Your number
-              </p>
-              <button
-                onClick={() => doCopy(order.number, "number")}
-                className="w-full flex items-center justify-between rounded-lg px-4 py-3 mb-2 text-left"
-                style={{
-                  backgroundColor: "var(--field)",
-                  border: "1px solid var(--line-strong)",
-                }}
-              >
-                <span
-                  className="font-mono text-lg tracking-wide"
-                  style={{ color: "var(--foreground)" }}
-                >
-                  {order.number}
-                </span>
-                <span
-                  className="font-mono text-xs flex items-center gap-1.5"
-                  style={{ color: "var(--accent)" }}
-                >
-                  {isCopied("number") ? "✓ copied" : "copy"}
-                </span>
-              </button>
+              <div className="mb-2">
+                <PhoneNumberField number={order.number} country={order.country} />
+              </div>
               <p className="text-xs mb-4" style={{ color: "var(--muted)" }}>
-                Paste this number into {order.service}, then keep this tab open.
-                The code appears here automatically.
+                Keep this tab open after you enter it on {order.service}. The
+                code appears here automatically.
               </p>
 
               <div

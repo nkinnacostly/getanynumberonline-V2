@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import LocalTime from "@/components/site/LocalTime";
 import { createClient } from "@/lib/supabase/client";
 import { callEdgeFunction } from "@/lib/api";
+import PhoneNumberField from "@/components/dashboard/PhoneNumberField";
 import { useToast } from "@/components/dashboard/Toast";
 
 export interface RentalRow {
@@ -76,7 +77,6 @@ export default function RentalCard({
   const [messages, setMessages] = useState<RentalMessageRow[] | null>(null);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [copiedNumber, setCopiedNumber] = useState(false);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
 
@@ -93,7 +93,6 @@ export default function RentalCard({
     return { daysLeft: d, expiresLabel: dateStr };
   }, [rental.expires_at]);
 
-  const phone = rental.phone_number ?? "Not assigned";
   const statusColor = "var(--accent)";
 
   const loadMessagesFromDb = useCallback(async () => {
@@ -145,13 +144,6 @@ export default function RentalCard({
     }
   };
 
-  const copyNumber = async () => {
-    if (!rental.phone_number) return;
-    await navigator.clipboard.writeText(rental.phone_number);
-    setCopiedNumber(true);
-    setTimeout(() => setCopiedNumber(false), 2000);
-  };
-
   const copyCode = async (messageId: string, code: string) => {
     await navigator.clipboard.writeText(code);
     setCopiedCodeId(messageId);
@@ -171,30 +163,14 @@ export default function RentalCard({
       <div className="p-5 space-y-3 font-mono text-[13px]">
         <DetailRow label="service" value={rental.service_name} />
         <DetailRow label="country" value={rental.country_name} />
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-muted w-24 shrink-0">number</span>
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="text-foreground text-lg font-mono tracking-wide truncate"
-              title={phone}
-            >
-              {phone}
-            </span>
-            {rental.phone_number && (
-              <button
-                type="button"
-                onClick={copyNumber}
-                className="text-[10px] px-2 py-0.5 rounded shrink-0"
-                style={{
-                  backgroundColor: copiedNumber ? "var(--accent)" : "var(--line)",
-                  color: copiedNumber ? "var(--accent-ink)" : "var(--foreground)",
-                }}
-              >
-                {copiedNumber ? "Copied!" : "Copy"}
-              </button>
-            )}
-          </div>
-        </div>
+        {rental.phone_number ? (
+          <PhoneNumberField
+            number={rental.phone_number}
+            country={rental.country_name}
+          />
+        ) : (
+          <DetailRow label="number" value="Not assigned" />
+        )}
 
         <DetailRow
           label="expires"
