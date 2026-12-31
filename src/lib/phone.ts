@@ -61,10 +61,11 @@ function toParts(phone: PhoneNumber): PhoneParts {
  * "2125550100" would otherwise read as Morocco, +212 5550100.
  */
 export function splitPhone(
-  raw: string | null | undefined,
+  raw: string | number | null | undefined,
   countryName?: string | null,
 ): PhoneParts | null {
-  const digits = (raw ?? "").replace(/\D/g, "");
+  // order-number passes on SMSPool's `number` as a JSON number, not a string.
+  const digits = String(raw ?? "").replace(/\D/g, "");
   if (!digits) return null;
 
   const iso = countryName ? isoForCountryName(countryName) : undefined;

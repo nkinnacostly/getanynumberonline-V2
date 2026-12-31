@@ -66,7 +66,8 @@ export default function DashboardPage() {
         order_id: order.order_id,
         service: order.service_name,
         country: order.country_name,
-        number: order.phone_number,
+        // Typed as a string, but SMSPool sends a JSON number.
+        number: String(order.phone_number),
         cost: order.cost,
         expires_at: order.expires_at,
         status: "active",
