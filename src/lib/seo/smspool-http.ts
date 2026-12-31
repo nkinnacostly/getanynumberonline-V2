@@ -1,11 +1,12 @@
 /**
- * The plumbing every public-page SMSPool lookup shares: one concurrency cap
+ * The plumbing behind the public pages' SMSPool lookups: one concurrency cap
  * per process, retry helpers, and a memo that never caches a failure.
  *
- * pricing.ts (one call per service and country pair) and availability.ts
- * (one call per service, every country at once) both go through here, so
- * together they can never put more than MAX_IN_FLIGHT requests on the wire.
- * Bursts are what SMSPool's Cloudflare front answers with 429 (error 1015).
+ * Only availability.ts asks SMSPool while a page renders (34 calls for the
+ * whole site, one per service). Prices come from our own table, see
+ * pricing.ts. Bursts are what SMSPool answers with 429, and it stopped
+ * answering at about 60 requests on 2026-12-31, so think twice before adding
+ * another lookup here.
  */
 
 export const SMSPOOL = "https://api.smspool.net";
@@ -16,24 +17,17 @@ export const LOOKUP_TTL_MS = 60 * 60 * 1000;
 const MAX_IN_FLIGHT = 4;
 let inFlight = 0;
 
-/**
- * Who waits for a free slot. Prices go first: a country page asks for 12
- * prices and 34 stock lists at once, and on 2026-12-09 the stock burst ran
- * first and every price after it drew a 429, which renders as "no live
- * price" on every row. Stock is the extra; the price is the page.
- */
-export type LookupPriority = "price" | "stock";
-const waiting: Record<LookupPriority, (() => void)[]> = { price: [], stock: [] };
+const waiting: (() => void)[] = [];
 
-async function withSlot<T>(priority: LookupPriority, task: () => Promise<T>): Promise<T> {
+async function withSlot<T>(task: () => Promise<T>): Promise<T> {
   if (inFlight < MAX_IN_FLIGHT) inFlight++;
-  else await new Promise<void>((resolve) => waiting[priority].push(resolve));
+  else await new Promise<void>((resolve) => waiting.push(resolve));
   try {
     return await task();
   } finally {
     // Hand the slot straight to the next waiter rather than freeing it, so a
     // new caller can't take it in between and push us over the cap.
-    const next = waiting.price.shift() ?? waiting.stock.shift();
+    const next = waiting.shift();
     if (next) next();
     else inFlight--;
   }
@@ -91,7 +85,6 @@ export async function withRetries<T>(
  * bad minute; uncached, the next render simply asks again.
  */
 export function createLookupCache<T>(
-  priority: LookupPriority,
   label: (key: string) => string,
 ) {
   const cache = new Map<string, { at: number; value: T }>();
@@ -104,7 +97,7 @@ export function createLookupCache<T>(
     const onTheWire = pending.get(key);
     if (onTheWire) return onTheWire;
 
-    const request = withSlot(priority, load)
+    const request = withSlot(load)
       .then((value) => {
         cache.set(key, { at: Date.now(), value });
         return value;

@@ -1,32 +1,19 @@
 /**
- * Server-side price fetching for the public, crawlable pages.
+ * Prices for the public, crawlable pages, read from public.public_prices.
  *
- * SMSPool has no bulk endpoint whose price matches what order-number
- * charges (availability.ts explains the one that comes close), so
- * `request/price` is one call per (service, country) pair. A 10x8 matrix is
- * 80 calls, and the same pairs are
- * needed again by every service and country page, so this module memoises
- * aggressively and bounds concurrency.
+ * The pages used to ask SMSPool themselves while rendering, one call per
+ * (service, country) pair. /pricing needs 96, SMSPool answered the first 60,
+ * and the rest were published as "n/a" for the hour the page is cached
+ * (2026-12-03, 2026-12-09, 2026-12-31). The refresh-public-prices Edge
+ * Function now asks slowly in the background and keeps the last good price
+ * when a lookup fails, so a render is one read of our own table.
  *
- * Why this calls SMSPool directly rather than going through an edge function
- * (cf. CLAUDE.md §9): `request/price`, `service/retrieve_all` and
- * `country/retrieve_all` take NO API key — the existing OrderForm already
- * calls them straight from the browser via `fetchSMSPool`. Doing it from the
- * Next server is strictly safer than that, keeps no secret anywhere, and is
- * the only way to get prices into statically rendered HTML that Google can
- * read. Nothing here touches a keyed endpoint.
+ * Prices arrive ALREADY MARKED UP; the table is readable with the anon key.
  */
 
-import { applyMarkup } from "@/lib/pricing";
+import { cache } from "react";
 import type { CountryEntry, ServiceEntry } from "@/lib/seo/catalog";
-import {
-  checkRateLimit,
-  createLookupCache,
-  LOOKUP_TTL_MS,
-  mapLimit,
-  SMSPOOL,
-  withRetries,
-} from "@/lib/seo/smspool-http";
+import { withRetries } from "@/lib/seo/smspool-http";
 
 export interface PriceQuote {
   /** Marked-up price in USD — what the customer actually pays. */
@@ -35,71 +22,95 @@ export interface PriceQuote {
   successRate: number | null;
 }
 
-/**
- * One price lookup, with retries (smspool-http.ts).
- *
- * Resolves to a quote, or to null when SMSPool answered and has no price for
- * the pair. THROWS when no answer was had: SMSPool's TLS layer intermittently
- * drops connections mid-handshake (retried), and its Cloudflare front returns
- * 429 under bursts (not retried). The memo keeps the two apart so that only
- * a real answer is cached.
- */
-async function fetchPrice(
-  serviceId: number,
-  countryId: number,
-): Promise<PriceQuote | null> {
-  return withRetries(async () => {
-    const body = new URLSearchParams({
-      country: String(countryId),
-      service: String(serviceId),
-    });
-    const res = await fetch(`${SMSPOOL}/request/price`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body,
-      signal: AbortSignal.timeout(15_000),
-      // Next's data cache keys a POST on its body too, so each pair is
-      // asked for once an hour across every page, instance and deploy,
-      // rather than once per page render. (Never `cache: "no-store"`: that
-      // marks the route dynamic and puts SMSPool in every request's path.)
-      cache: "force-cache",
-      next: { revalidate: LOOKUP_TTL_MS / 1000 },
-    });
-    checkRateLimit(res);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+/** With the job's hourly pass, a price on a page is at most about 2 hours old. */
+const TABLE_TTL_S = 30 * 60;
 
-    const json = (await res.json()) as {
-      price?: string | number;
-      success_rate?: number;
-    };
-    const raw = typeof json.price === "number"
-      ? json.price
-      : parseFloat(String(json.price ?? ""));
-    if (!isFinite(raw) || raw <= 0) return null;
+/** Past this the job has stopped working, and an old price is worse than none. */
+const MAX_PRICE_AGE_MS = 24 * 60 * 60 * 1000;
 
-    return {
-      price: applyMarkup(raw),
-      successRate: typeof json.success_rate === "number"
-        ? json.success_rate
-        : null,
-    };
-  });
+interface PriceRow {
+  service_id: number;
+  country_id: number;
+  price: number | null;
+  success_rate: number | null;
+  priced_at: string | null;
 }
 
-const priceLookup = createLookupCache<PriceQuote | null>("price", (key) => {
-  const [service, country] = key.split(":");
-  return `seo/pricing: no price for service ${service} in country ${country}`;
-});
+const pairKey = (serviceId: number, countryId: number) => `${serviceId}:${countryId}`;
+
+function toQuote(row: PriceRow): PriceQuote | null {
+  if (row.price === null || !row.priced_at) return null;
+  if (Date.now() - Date.parse(row.priced_at) > MAX_PRICE_AGE_MS) return null;
+  return { price: Number(row.price), successRate: row.success_rate };
+}
 
 /**
- * A pair's price, or null for "no price to show". Never throws: a missing
- * price must never take a page down, so callers render "no live price".
+ * The whole table, one GET shared by everything in a render.
+ *
+ * THROWS when it cannot be read. That is deliberate: when a page fails to
+ * regenerate, Next keeps serving the last good version and tries again on the
+ * next request, whereas returning "no prices" would be cached as the page.
+ * (docs: incremental-static-regeneration.md, "Handling uncaught exceptions")
+ *
+ * Plain fetch rather than lib/supabase/server.ts, whose cookies() call would
+ * make these static pages dynamic. Only the `apikey` header, no Authorization:
+ * the read is public and Next caches it without special rules.
+ */
+const loadPriceTable = cache(async (): Promise<Map<string, PriceQuote | null>> => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) throw new Error("seo/pricing: Supabase URL or anon key is not set");
+
+  const rows = await withRetries(async () => {
+    const res = await fetch(
+      `${url}/rest/v1/public_prices?select=service_id,country_id,price,success_rate,priced_at`,
+      {
+        headers: { apikey: key },
+        signal: AbortSignal.timeout(10_000),
+        next: { revalidate: TABLE_TTL_S },
+      },
+    );
+    if (!res.ok) throw new Error(`seo/pricing: price table answered HTTP ${res.status}`);
+    const json: unknown = await res.json();
+    if (!Array.isArray(json) || json.length === 0) {
+      throw new Error("seo/pricing: price table came back empty");
+    }
+    return json as PriceRow[];
+  });
+
+  return new Map(rows.map((r) => [pairKey(r.service_id, r.country_id), toQuote(r)]));
+});
+
+function quoteFrom(
+  table: Map<string, PriceQuote | null>,
+  service: ServiceEntry,
+  country: CountryEntry,
+): PriceQuote | null {
+  const quote = table.get(pairKey(service.id, country.id));
+  if (quote === undefined) {
+    // A pair the job was never told about would read as "no stock" for ever.
+    console.error(
+      `seo/pricing: ${service.slug} in ${country.slug} has no row in public_prices; add it in a migration`,
+    );
+    return null;
+  }
+  return quote;
+}
+
+/**
+ * One pair's price, or null for "no price to show". Never throws, for callers
+ * that sit inside a bigger page and should disappear rather than break it.
  */
 export async function getPrice(
   serviceId: number,
   countryId: number,
 ): Promise<PriceQuote | null> {
-  return priceLookup(`${serviceId}:${countryId}`, () => fetchPrice(serviceId, countryId));
+  try {
+    return (await loadPriceTable()).get(pairKey(serviceId, countryId)) ?? null;
+  } catch (err: unknown) {
+    console.error(err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 export interface ServicePrice {
@@ -112,26 +123,22 @@ export interface CountryPrice {
   quote: PriceQuote | null;
 }
 
-/** Prices for one service across many countries. */
+/** Prices for one service across many countries. Throws if prices can't be read. */
 export async function getServicePrices(
   service: ServiceEntry,
   countries: CountryEntry[],
 ): Promise<ServicePrice[]> {
-  return mapLimit(countries, 6, async (country) => ({
-    country,
-    quote: await getPrice(service.id, country.id),
-  }));
+  const table = await loadPriceTable();
+  return countries.map((country) => ({ country, quote: quoteFrom(table, service, country) }));
 }
 
-/** Prices for one country across many services. */
+/** Prices for one country across many services. Throws if prices can't be read. */
 export async function getCountryPrices(
   country: CountryEntry,
   services: ServiceEntry[],
 ): Promise<CountryPrice[]> {
-  return mapLimit(services, 6, async (service) => ({
-    service,
-    quote: await getPrice(service.id, country.id),
-  }));
+  const table = await loadPriceTable();
+  return services.map((service) => ({ service, quote: quoteFrom(table, service, country) }));
 }
 
 /** The cheapest real quote in a list, for "from $X" copy and Offer schema. */

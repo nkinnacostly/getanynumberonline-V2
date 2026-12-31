@@ -2,9 +2,8 @@
  * Live stock and delivery rates for the public pages: one request per
  * service covers every country.
  *
- * SMSPool's `request/success_rate` takes no API key (like `request/price`;
- * see pricing.ts for why these keyless calls run from the Next server) and
- * answers with each country that sells a service: how many numbers it has
+ * SMSPool's `request/success_rate` takes no API key, so this keyless call runs
+ * from the Next server, and it answers with each country that sells a service: how many numbers it has
  * in stock and its recent delivery rate. `request/price` needs one call per
  * pair, so pricing all 34 services on all 25 country pages meant 850 calls,
  * and that burst drew Cloudflare 429s on 2026-12-03. This is 34 calls for
@@ -14,7 +13,7 @@
  * 2026-12-09 against ten pairs: `low_price` matched `request/price` on
  * eight and undercut it on two. `request/price` is what order-number
  * charges, and CLAUDE.md §12 says never show one price and charge another,
- * so prices stay in pricing.ts.
+ * so prices come from `request/price`, by way of pricing.ts.
  */
 
 import type { CountryEntry, ServiceEntry } from "@/lib/seo/catalog";
@@ -114,7 +113,6 @@ async function fetchAvailability(serviceId: number): Promise<ServiceAvailability
 }
 
 const availabilityLookup = createLookupCache<ServiceAvailability>(
-  "stock",
   (key) => `seo/availability: no stock data for service ${key}`,
 );
 

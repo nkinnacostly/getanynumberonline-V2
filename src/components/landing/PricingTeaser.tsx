@@ -26,10 +26,10 @@ interface TeaserRow {
 }
 
 /**
- * `connection()` keeps these lookups out of `next build`, where SMSPool
- * answers bursts with 429 and the deploy ships without prices (c13e550,
- * 423ae24). It makes the homepage render per request, but the price fetch
- * asks for `force-cache` explicitly, so visits read the hourly cache.
+ * `connection()` keeps this read out of `next build`, so a deploy never waits
+ * on the database or freezes a price into the page. It makes the homepage
+ * render per request, but the price table is fetched with an explicit
+ * `revalidate`, so visits read the cache (lib/seo/pricing.ts).
  * Not `dynamic = "force-dynamic"`: that turns every fetch into no-store.
  */
 async function LiveRows() {

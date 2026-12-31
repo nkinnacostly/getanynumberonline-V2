@@ -33,6 +33,7 @@ FUNCTIONS=(
   reconcile-esims
   reconcile-orders
   reconcile-topups
+  refresh-public-prices
   rent-number
   simjuno-webhook
   sync-smspool-catalog

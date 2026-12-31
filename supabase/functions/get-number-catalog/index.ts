@@ -20,6 +20,7 @@
 // ============================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { applyMarkup } from "../_shared/number-markup.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -30,22 +31,6 @@ const corsHeaders = {
 interface CatalogItem {
   ID: string;
   name: string;
-}
-
-/**
- * The same tiered markup as order-number and src/lib/pricing.ts.
- *
- * Deliberately duplicated rather than imported: Edge Functions bundle from
- * `_shared/`, which cannot reach into `src/`, and order-number already keeps
- * its own copy for the same reason. §12 is the contract that keeps the three
- * in step — change one, change all three.
- */
-function applyMarkup(rawPrice: number): number {
-  let markup: number;
-  if (rawPrice < 0.1) markup = 0.4;
-  else if (rawPrice <= 0.3) markup = 0.3;
-  else markup = 0.2;
-  return Math.ceil(rawPrice * (1 + markup) * 100) / 100;
 }
 
 // The service and country lists change rarely and every dashboard visit asks

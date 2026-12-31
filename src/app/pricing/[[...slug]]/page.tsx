@@ -31,15 +31,10 @@ export const revalidate = 3600;
  * prerendered by `next build`, and returning [] from generateStaticParams
  * (the documented "all paths at runtime" option) needs a dynamic segment.
  *
- * At build, the 96 lookups this page makes came from Vercel's build machine,
- * and SMSPool's Cloudflare answered about a third of them with 429. Every
- * deploy since at least 2026-12-03 shipped a matrix with ~36 "n/a" cells,
- * and ISR kept it for the first hour. At runtime the same lookups come from
- * function IPs and mostly hit Next's data cache (pricing.ts), shared with
- * the country and service pages.
- *
- * Not `dynamic = "force-dynamic"`: that forces every fetch to no-store, so
- * each visit would ask SMSPool for all 96 prices again.
+ * It dates from when this page asked SMSPool for 96 prices itself and a build
+ * got a third of them refused. Prices now come from our own table (pricing.ts),
+ * but rendering on request still means a deploy never waits on, or fails for,
+ * the database.
  */
 export function generateStaticParams(): { slug?: string[] }[] {
   return [];
@@ -53,8 +48,8 @@ async function onlyTheRoot(params: Promise<{ slug?: string[] }>): Promise<boolea
 
 /**
  * One row per service, priced across every column country. Called by both
- * generateMetadata and the page; prices are memoised per pair, so the second
- * call costs nothing.
+ * generateMetadata and the page; the price table is read once per render, so
+ * the second call costs nothing.
  */
 async function loadMatrix() {
   const services = servicesBySlugs(PRICING_SERVICE_SLUGS);

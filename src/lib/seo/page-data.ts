@@ -27,10 +27,10 @@ import { serviceInsight } from "@/lib/seo/service-copy";
  * from. generateMetadata and the page body both call these; the lookups
  * underneath are memoised, so the second call costs nothing.
  *
- * Prices cover only the /pricing matrix (12 services by 8 countries):
- * `request/price` is one call per pair, and pricing everything tripped
- * SMSPool's rate limit on 2026-12-03. Stock covers every catalog service
- * and every country from the per-service feed (availability.ts).
+ * Prices cover the 12 services on /pricing, in every indexed country: those
+ * are the pairs the background job keeps fresh (pricing.ts). Stock covers
+ * every catalog service and country from the per-service feed
+ * (availability.ts).
  */
 
 const PRICED_SERVICES = servicesBySlugs(PRICING_SERVICE_SLUGS);
